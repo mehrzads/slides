@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smarter Without Bigger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Caveat:wght@600&display=swap">
+<style>
+/* Deck: full-window 16:9 slides on lab graph paper, letterboxed. Add slides as <section class="slide"> inside #deck.
+   Sizing: 1cqw = 1% of slide width. Full-slide SVGs use viewBox 0 0 1600 900, so 1cqw = 16 SVG units. */
+:root {
+  --paper: #E8EDF1;
+  --grid: #D2DBE3;
+  --grid-major: #BFCBD6;
+  --ink: #18273A;
+  --pencil: #7A8796;
+  --highlighter: #F4DE3A;
+  --cobalt: #1F4FBF;
+  --cobalt-soft: #8FA7DE;
+  --frame: #CBD4DC;
+  --night: #0E1724;
+  --sheet: #FBFCFD;
+  --line: #B9C3CD;
+  --display: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--frame); color: var(--ink); overflow: hidden; }
+
+#deck { position: fixed; inset: 0; display: grid; place-items: center; }
+.slide {
+  position: absolute;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 5% 8.889%, 5% 8.889%, 1% 1.778%, 1% 1.778%;
+  overflow: hidden;
+  visibility: hidden;
+}
+.slide.current { visibility: visible; }
+.slide > svg.full { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+/* Header: eyebrow + title, same place on every slide */
+.hd { position: absolute; left: 5cqw; top: 3.4cqw; right: 5cqw; display: grid; gap: .5cqw; z-index: 1; }
+.h-eyebrow { font: 500 .95cqw var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--pencil); }
+.h-title { margin: 0; font: 400 3.6cqw/1.05 var(--display); letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
+.h-title i { font-style: italic; }
+.credit { position: absolute; left: 5cqw; bottom: 2.2cqw; font: 400 .8cqw var(--mono); color: var(--pencil); }
+
+/* Cover slide */
+.cover { position: absolute; left: 5cqw; right: 5cqw; top: 50%; transform: translateY(-50%); display: grid; gap: 1.4cqw; }
+.cover .h-title { font-size: 6cqw; }
+.cover .lede { margin: 0; font: 400 1.6cqw/1.4 var(--body); color: var(--pencil); max-width: 48ch; }
+
+/* Builds: any element with data-step="n" appears on the nth → press */
+[data-step] { transition: opacity .5s, transform .5s; }
+.pending { opacity: 0 !important; transform: translateY(.4cqw); }
+.slide.snap, .slide.snap * { transition: none !important; }
+svg .pending { transform: none; }
+
+/* Numbered steps (only for real sequences) */
+.steps { position: absolute; left: 47cqw; right: 5cqw; top: 13.2cqw; margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 1.5cqw; }
+.steps.solo { left: 5cqw; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 2.6cqw 1fr; gap: 1cqw; font: 400 1.35cqw/1.4 var(--body); color: var(--ink); max-width: 46ch; }
+.steps li::before { content: counter(s); font: 400 2cqw/1 var(--display); color: var(--cobalt); padding-top: .15cqw; }
+.steps b { font-weight: 600; }
+.steps .sub { display: block; color: var(--pencil); font-size: .88em; margin-top: .25cqw; }
+
+/* Unordered claims (bold lead + sentence) */
+.claims { position: absolute; left: 67cqw; right: 5cqw; top: 15cqw; display: grid; gap: 2.2cqw; }
+.claims.solo { left: 5cqw; right: 40cqw; }
+.claims p { margin: 0; font: 400 1.4cqw/1.45 var(--body); color: var(--ink); max-width: 34ch; }
+.claims b { font-weight: 600; display: block; font-size: 1.12em; margin-bottom: .2cqw; }
+
+/* Takeaway box at the bottom */
+.outcome { position: absolute; left: 47cqw; right: 5cqw; bottom: 3.6cqw; padding: 1.1cqw 1.4cqw; border-left: .35cqw solid var(--highlighter); background: color-mix(in srgb, var(--sheet) 85%, transparent); font: 400 1.3cqw/1.4 var(--body); }
+.outcome.wide { left: 5cqw; }
+.outcome b { font-weight: 600; }
+.outcome .k { display: block; font: 500 .85cqw var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--pencil); margin-bottom: .3cqw; }
+
+/* Handwritten margin notes and pen marks (inside SVGs) */
+.mk-hl { fill: var(--highlighter); opacity: .7; mix-blend-mode: multiply; }
+.mk-pen { fill: none; stroke: var(--cobalt); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.mk-note { font: 600 27px var(--hand); fill: var(--cobalt); }
+
+/* ---------- This deck ---------- */
+svg .lbl { font: 500 15px var(--mono); letter-spacing: .12em; text-transform: uppercase; fill: var(--pencil); }
+svg .bt { font: 400 23px var(--body); fill: var(--ink); }
+svg .bt.dim { fill: var(--pencil); }
+svg .mono { font: 500 20px var(--mono); fill: var(--ink); }
+svg .disp { font: 400 38px var(--display); fill: var(--ink); }
+svg .disp.it { font-style: italic; }
+svg .note { font: 600 30px var(--hand); fill: var(--cobalt); }
+svg .mid { text-anchor: middle; }
+svg .end { text-anchor: end; }
+.box { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; }
+.box.soft { stroke: var(--line); stroke-width: 1.5; }
+.box.ink { fill: var(--ink); stroke: var(--ink); }
+.box.hl { fill: var(--highlighter); }
+.layer { fill: #EEF2F5; stroke: var(--line); stroke-width: 1.2; }
+.layer.r { fill: #DCE5F7; stroke: var(--cobalt-soft); }
+.tk { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.5; }
+.tk.q { fill: var(--ink); }
+.tk.think { fill: var(--grid); stroke: var(--grid-major); }
+.tk.ans { fill: var(--highlighter); }
+.arr { fill: none; stroke: var(--ink); stroke-width: 2; }
+.arr.c { stroke: var(--cobalt); stroke-width: 2.6; }
+.arr.dash { stroke-dasharray: 7 7; }
+.hlrect { fill: var(--highlighter); opacity: .7; mix-blend-mode: multiply; }
+.flow.on { stroke-dasharray: 12 10; animation: flow 1s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -22; } }
+.rot { transition: transform .9s cubic-bezier(.6,.05,.3,1); }
+.rot.on { transform: rotate(40deg); }
+.nograd { transition: opacity .6s; }
+.nograd.on { opacity: .35; }
+/* chart */
+.gridl { stroke: var(--grid-major); stroke-width: 1; }
+.axl { font: 400 15px var(--mono); fill: var(--pencil); font-variant-numeric: tabular-nums; }
+.bar1 { fill: var(--grid-major); }
+.bar2 { fill: var(--cobalt-soft); }
+.bar4 { fill: var(--cobalt); }
+.val { font: 500 15px var(--mono); fill: var(--ink); text-anchor: middle; font-variant-numeric: tabular-nums; }
+
+/* roadmap highlight */
+.steps li b { transition: background-size .6s; background: linear-gradient(transparent 55%, color-mix(in srgb, var(--highlighter) 80%, transparent) 55%) no-repeat 0 0 / 0% 100%; }
+.steps li.on b { background-size: 100% 100%; }
+.hand { font: 600 2cqw var(--hand); color: var(--cobalt); margin-left: 1cqw; }
+
+.claims .why b { display: block; font: 600 1.57cqw var(--body); margin-bottom: .5cqw; }
+.claims .why ul { margin: 0; padding-left: 1.2cqw; display: grid; gap: .5cqw; font: 400 1.2cqw/1.4 var(--body); max-width: 40ch; }
+.claims .why li::marker { color: var(--cobalt); }
+
+/* stage cards */
+.stages { position: absolute; left: 5cqw; right: 5cqw; top: 14cqw; display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 1.8cqw; }
+.card { background: var(--sheet); border: 1px solid var(--line); padding: 1.6cqw 1.7cqw; display: grid; gap: .9cqw; align-content: start; }
+.card .num { font: 500 .9cqw var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--cobalt); }
+.card h3 { margin: 0; font: 400 2.3cqw/1.1 var(--display); }
+.card p { margin: 0; font: 400 1.2cqw/1.45 var(--body); }
+.card .tool { font: 400 .85cqw var(--mono); color: var(--pencil); }
+.tokbar { display: flex; height: 2.2cqw; font: 500 .8cqw var(--mono); color: var(--sheet); }
+.tokbar span { display: grid; place-items: center; }
+.tokbar .fp4 { flex: 4.5; background: var(--cobalt); }
+.tokbar .bf16 { flex: 1.5; background: var(--cobalt-soft); color: var(--ink); }
+
+/* recap table */
+.recap { position: absolute; left: 5cqw; width: 90cqw; top: 14cqw; border-collapse: collapse; font: 400 1.3cqw/1.35 var(--body); }
+.recap th { text-align: left; font: 500 .85cqw var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--pencil); padding: 0 1cqw .8cqw 0; border-bottom: 1.5px solid var(--ink); }
+.recap td { padding: 1.05cqw 1cqw 1.05cqw 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.recap td:first-child { font: 400 1.25cqw var(--display); color: var(--cobalt); width: 3cqw; }
+.recap td:nth-child(2) { font-weight: 600; width: 22cqw; }
+.recap td.price { color: var(--pencil); }
+.recap tr.last td { transition: background .6s; }
+.recap tr.last.on td { background: color-mix(in srgb, var(--highlighter) 55%, transparent); }
+
+/* Presenter hint: fades after a few seconds, returns on mouse move */
+#hint {
+  position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  font: 400 12px var(--mono); color: var(--ink); background: var(--paper); border: 1px solid var(--grid-major);
+  border-radius: 3px; padding: 6px 10px; white-space: nowrap; transition: opacity .6s; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis;
+}
+#hint.gone { opacity: 0; }
+#counter { position: fixed; right: 16px; top: calc(12px + env(safe-area-inset-top, 0px)); font: 400 12px var(--mono); color: var(--pencil); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-step] { transition: none !important; }
+  .flow.on { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#18273A"/></marker>
+    <marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1F4FBF"/></marker>
+  </defs>
+</svg>
+
+<div id="deck">
+
+  <!-- Slide 1: cover -->
+  <section class="slide" data-slide="cover">
+    <div class="cover">
+      <div class="h-eyebrow">AI explainer · looped transformers</div>
+      <h1 class="h-title">Smarter without getting <i>bigger</i></h1>
+    </div>
+  </section>
+
+  <!-- Slide 2: the default lever is more parameters, and it costs -->
+  <section class="slide" data-slide="bigger">
+    <div class="hd">
+      <div class="h-eyebrow">The default lever</div>
+      <h2 class="h-title">Want a smarter model? Make it <i>bigger</i></h2>
+    </div>
+    <svg class="full" viewBox="0 0 1600 900"></svg>
+    <div class="claims">
+      <p data-step="4"><b>Bigger machines</b>The weights stop fitting on one GPU, so you shard across many.</p>
+      <p data-step="5"><b>More expensive</b>Every token you generate pays for every weight.</p>
+      <p data-step="6"><b>Slower</b>More math per token means longer waits for each answer.</p>
+    </div>
+    <div class="credit">Published: GPT, GPT-2, GPT-3, PaLM, Llama 3.1 · GPT-4, Fable 5 and Astra (GPT-6) sizes are unconfirmed outside estimates; bars show the range of estimates</div>
+  </section>
+
+  <!-- Slide 3: 1. sample many times -->
+  <section class="slide" data-slide="sample">
+    <div class="hd">
+      <div class="h-eyebrow">1 · Test-time compute</div>
+      <h2 class="h-title">Ask the same model <i>many</i> times</h2>
+    </div>
+    <svg class="full" viewBox="0 0 1600 900"></svg>
+    <div class="outcome wide" data-step="4"><span class="k">The catch</span>Cost grows with every sample, and it only helps if the right answer <b>shows up some of the time</b>.</div>
+    <div class="credit">Self-consistency: Wang et al., 2022 · best-of-N with a verifier: Cobbe et al., 2021</div>
+  </section>
+
+  <!-- Slide 4: 2. think longer -->
+  <section class="slide" data-slide="think">
+    <div class="hd">
+      <div class="h-eyebrow">2 · Reasoning models</div>
+      <h2 class="h-title">Think <i>longer</i> before answering</h2>
+    </div>
+    <svg class="full" viewBox="0 0 1600 900"></svg>
+    <div class="claims" style="left:56cqw; top:28cqw">
+      <p data-step="3"><b>o1 (2024)</b>Trained with reinforcement learning to write a long chain of thought before the answer.</p>
+      <p data-step="4"><b>The price</b>Thinking happens one token at a time: more latency, more context used up.</p>
+    </div>
+    <div class="credit">OpenAI, "Learning to Reason with LLMs", Sept 2024 · chart is a schematic</div>
+  </section>
+
+  <!-- Slide 5: 3. harnesses and tools -->
+  <section class="slide" data-slide="tools">
+    <div class="hd">
+      <div class="h-eyebrow">3 · Harnesses &amp; tools</div>
+      <h2 class="h-title">Give the model <i>hands</i></h2>
+    </div>
+    <svg class="full" viewBox="0 0 1600 900"></svg>
+  </section>
+
+  <!-- Slide 6: 4. agents collaborate -->
+  <section class="slide" data-slide="agents">
+    <div class="hd">
+      <div class="h-eyebrow">4 · Multi-agent</div>
+      <h2 class="h-title">Let agents <i>work together</i></h2>
+    </div>
+    <svg class="full" viewBox="0 0 1600 900"></svg>
+    <div class="outcome wide" data-step="3"><span class="k">The catch</span>Every agent spends its own tokens, and someone has to <b>coordinate</b> them.</div>
+  </section>
+
+  <!-- Slide 7: words vs inside -->
+  <section class="slide" data-slide="words">
+    <div class="hd">
+      <div class="h-eyebrow">The pattern</div>
+      <h2 class="h-title">So far, the extra thinking happens in <i>words</i></h2>
+    </div>
+    <svg class="full" viewBox="0 0 1600 900"></svg>
+  </section>
+
+  <!-- Slide 8: looped transformer concept -->
+  <section class="slide" data-slide="loop">
+    <div class="hd">
+      <div class="h-eyebrow">5 · Looped transformers</div>
+      <h2 class="h-title">Same layers, run <i>again</i></h2>
+    </div>
+    <svg class="full" viewBox="0 0 1600 900"></svg>
+    <div class="credit" data-step="4">Astra: The Information, Sept 1, 2026 (one anonymous source) · OpenAI has not confirmed the architecture</div>
+  </section>
+
+  <!-- Slide 9: Dory architecture -->
+  <section class="slide" data-slide="dory">
+    <div class="hd">
+      <div class="h-eyebrow">NVIDIA · Elastic Latent Recurrence · 4B model</div>
+      <h2 class="h-title">Inside <i>Dory</i></h2>
+    </div>
+    <svg class="full" viewBox="0 0 1600 900"></svg>
+    <div class="credit">Ladhak et al. (NVIDIA), "One Model to Loop Them All: Elastic Latent Recurrence for Language Models", arXiv:2610.12582, 2026</div>
+  </section>
+
+  <!-- Slide 10: the gated update inside each loop -->
+  <section class="slide" data-slide="update">
+    <div class="hd">
+      <div class="h-eyebrow">Dory · one loop</div>
+      <h2 class="h-title">Each loop takes a <i>partial</i> step</h2>
+    </div>
+    <svg class="full" viewBox="0 0 1600 900"></svg>
+    <div class="claims" style="left:60cqw; top:15cqw">
+      <p data-step="1"><b>Propose, then blend</b>The shared block proposes a new state. The model moves only part of the way toward it.</p>
+      <p data-step="3"><b>A learned step size</b>A gate reads the current state and sets how far to move, per token and per channel. It starts at 35%, then varies.</p>
+      <p data-step="4"><b>It knows which loop it's on</b>Every loop is told "loop i of k", which scales and shifts the layers for that pass.</p>
+    </div>
+    <div class="credit">Ladhak et al., 2026 · update: s<sub>i</sub> = s<sub>i−1</sub> + β<sub>i</sub> ⊙ (r<sub>i</sub> − s<sub>i−1</sub>) · gate: β<sub>i</sub> = σ(W<sub>β</sub> s̃<sub>i</sub> + b<sub>β</sub>) ⊙ softplus(γ), shared across loops · init: σ(0)·ln 2 ≈ 0.35</div>
+  </section>
+
+  <!-- Slide 11: the one-loop tax -->
+  <section class="slide" data-slide="tax">
+    <div class="hd">
+      <div class="h-eyebrow">Dory · the problem it solves</div>
+      <h2 class="h-title">The <i>one-loop</i> tax</h2>
+    </div>
+    <svg class="full" viewBox="0 0 1600 900"></svg>
+    <div class="claims">
+      <p data-step="1"><b>Older looped models paid it</b>Run at one loop, Huginn scored far below a non-looped model.</p>
+      <p data-step="2"><b>Dory's goal</b>Match a normal model at one loop, at the same serving cost. Get better with every extra loop.</p>
+      <div class="why"><b data-step="3">Why the gap</b>
+        <ul>
+          <li data-step="3">Huginn trained at ~32 loops, rarely at 1</li>
+          <li data-step="4">Huginn has only 8 layers outside the loop</li>
+          <li data-step="5">Dory learns 1 loop first, loops later</li>
+          <li data-step="6">Dory oversamples 1 loop, knows its loop</li>
+        </ul>
+      </div>
+    </div>
+    <div class="credit">Huginn: ARC-Easy after 800B tokens, as cited by Ladhak et al., 2026 · Huginn training details: Geiping et al., 2025 · ELR: GDP-Hybrid-4B, ten-task average</div>
+  </section>
+
+  <!-- Slide 12: training schedule -->
+  <section class="slide" data-slide="train">
+    <div class="hd">
+      <div class="h-eyebrow">Dory · training</div>
+      <h2 class="h-title">Learn to loop <i>late</i></h2>
+    </div>
+    <svg class="full" viewBox="0 0 1600 900"></svg>
+    <div class="claims" style="left:5cqw; right:5cqw; top:36cqw; grid-template-columns:1fr 1fr; column-gap:5cqw">
+      <p data-step="4" style="max-width:44ch"><b>Why wait?</b>Mixing depths costs extra compute. Switching late is cheaper, and it reached lower loss than mixing from the start.</p>
+      <p data-step="5" style="max-width:44ch"><b>Full backprop</b>Gradients flow through every loop the model ran. No truncation.</p>
+    </div>
+    <div class="credit">Ladhak et al., 2026 · 4B model: 7T pre-training tokens, then 50B tokens at 256K context, SFT, RL</div>
+  </section>
+
+  <!-- Slide 13: results -->
+  <section class="slide" data-slide="results">
+    <div class="hd">
+      <div class="h-eyebrow">Dory · results</div>
+      <h2 class="h-title">More loops, better <i>and</i> shorter answers</h2>
+    </div>
+    <svg class="full" viewBox="0 0 1600 900"></svg>
+    <div class="credit">Ladhak et al., 2026, Fig. 3 · Koi-4B (post-trained) · AA-Index v4.1 estimates from the authors’ harness, not official Artificial Analysis results · dashed: non-looped reference models</div>
+  </section>
+
+  <!-- Slide 14: inference dial + KV cache -->
+  <section class="slide" data-slide="dial">
+    <div class="hd">
+      <div class="h-eyebrow">Dory · at inference</div>
+      <h2 class="h-title">One checkpoint, a <i>dial</i> for compute</h2>
+    </div>
+    <svg class="full" viewBox="0 0 1600 900"></svg>
+    <div class="credit">Ladhak et al., 2026 · 4B model · KV memory per 128K-token request, BF16</div>
+  </section>
+
+  <!-- Slide 15: recap -->
+  <section class="slide" data-slide="recap">
+    <div class="hd">
+      <div class="h-eyebrow">Recap</div>
+      <h2 class="h-title">Spend compute, not <i>parameters</i></h2>
+    </div>
+    <table class="recap">
+      <thead><tr><th></th><th>Method</th><th>Extra compute goes into</th><th>The price</th></tr></thead>
+      <tbody>
+        <tr data-step="1"><td>1</td><td>Sample many times</td><td>Many full answers</td><td class="price">N× the tokens</td></tr>
+        <tr data-step="2"><td>2</td><td>Think longer</td><td>A longer chain of thought</td><td class="price">Latency, context</td></tr>
+        <tr data-step="3"><td>3</td><td>Harnesses &amp; tools</td><td>Tool calls and their results</td><td class="price">Engineering, round trips</td></tr>
+        <tr data-step="4"><td>4</td><td>Agents together</td><td>Many agents' tokens</td><td class="price">Coordination, N× tokens</td></tr>
+        <tr class="last" data-step="5" data-on="6"><td>5</td><td>Looped transformer</td><td>Re-running layers on each token</td><td class="price">More layer passes, same weights</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</div>
+
+<div id="counter"></div>
+<div id="hint">→ / click next · ← back · F fullscreen</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+// Custom slide controllers, keyed by data-slide: { enter(dir), leave(), step() -> true if consumed, back() -> true if consumed, key(e) -> true if consumed }
+const controllers = {};
+
+/* ---------- Custom slides go here ---------- */
+const svgOf = id => document.querySelector(`[data-slide="${id}"] svg.full`);
+const tx = (x, y, s, cls, p, a = {}) => { const t = el("text", { x, y, class: cls, ...a }, p); t.textContent = s; return t; };
+const G = (p, a = {}) => el("g", a, p);
+const line = (x1, y1, x2, y2, cls, p, a = {}) => el("line", { x1, y1, x2, y2, class: cls, ...a }, p);
+const rect = (x, y, w, h, cls, p, a = {}) => el("rect", { x, y, width: w, height: h, class: cls, ...a }, p);
+// A block drawn as n thin vertical (or horizontal) layers inside a frame
+function layered(p, x, y, w, h, n, cls = "layer", vertical = true) {
+  rect(x, y, w, h, "box", p, { rx: 6 });
+  const pad = 10, gap = 4;
+  for (let i = 0; i < n; i++) {
+    if (vertical) { const lw = (w - 2 * pad - gap * (n - 1)) / n; rect(x + pad + i * (lw + gap), y + pad, lw, h - 2 * pad, cls, p, { rx: 2 }); }
+    else { const lh = (h - 2 * pad - gap * (n - 1)) / n; rect(x + pad, y + pad + i * (lh + gap), w - 2 * pad, lh, cls, p, { rx: 2 }); }
+  }
+}
+
+// Slide 2: model size over time (log scale)
+(() => {
+  const s = svgOf("bigger");
+  const x0 = 170, x1 = 980, yb = 760, yt = 250;
+  const X = y => x0 + (y - 2018) / 9 * (x1 - x0), Y = p => yb - (Math.log10(p) - 8) / 5 * (yb - yt);
+  [[1e8, "100M"], [1e9, "1B"], [1e10, "10B"], [1e11, "100B"], [1e12, "1T"], [1e13, "10T"]].forEach(([v, l]) => {
+    line(x0, Y(v), x1, Y(v), "gridl", s); tx(x0 - 14, Y(v) + 5, l, "axl end", s);
+  });
+  [2018, 2020, 2022, 2024, 2026].forEach(y => tx(X(y), yb + 30, y, "axl mid", s));
+  line(x0, yb, x1, yb, "arr", s);
+  tx(x0 - 14, yt - 30, "parameters", "lbl", s);
+  // legend
+  el("circle", { cx: x0 + 200, cy: yt - 35, r: 7, fill: "var(--cobalt)" }, s); tx(x0 + 214, yt - 30, "published", "axl", s);
+  el("circle", { cx: x0 + 330, cy: yt - 35, r: 7, fill: "var(--sheet)", stroke: "var(--cobalt)", "stroke-width": 2.5 }, s); tx(x0 + 344, yt - 30, "outside estimate", "axl", s);
+  // [name, date, params, estimate?, [lo, hi], label dx, label dy, anchor, step]
+  const M = [
+    ["GPT", 2018.45, 1.17e8, 0, null, 16, -14, "", 1],
+    ["GPT-2", 2019.12, 1.5e9, 0, null, 16, -14, "", 1],
+    ["GPT-3", 2020.4, 1.75e11, 0, null, 0, -22, "mid", 1],
+    ["PaLM", 2022.3, 5.4e11, 0, null, 0, -22, "mid", 2],
+    ["GPT-4 ~1.8T", 2023.2, 1.8e12, 1, null, 0, -22, "mid", 2],
+    ["Llama 3.1", 2024.55, 4.05e11, 0, null, 0, 38, "mid", 2],
+    ["Fable 5 ~5T", 2026.44, 5e12, 1, [2e12, 1e13], -22, 6, "end", 3],
+    ["Astra ~10T", 2026.67, 1e13, 1, [4e12, 1e13], 0, -22, "mid", 3],
+  ];
+  M.forEach(([n, d, p, est, rg, dx, dy, anc, st]) => {
+    const g = G(s, { "data-step": st }), x = X(d), y = Y(p);
+    if (rg) {
+      const off = n.startsWith("Astra") ? 14 : -14;
+      line(x + off, Y(rg[0]), x + off, Y(rg[1]), "arr c", g, { style: "stroke-width:2" });
+      line(x + off - 6, Y(rg[0]), x + off + 6, Y(rg[0]), "arr c", g, { style: "stroke-width:2" });
+      line(x + off - 6, Y(rg[1]), x + off + 6, Y(rg[1]), "arr c", g, { style: "stroke-width:2" });
+    }
+    el("circle", est ? { cx: x, cy: y, r: 9, fill: "var(--sheet)", stroke: "var(--cobalt)", "stroke-width": 3 } : { cx: x, cy: y, r: 9, fill: "var(--cobalt)" }, g);
+    tx(x + dx, y + dy, n, "mono" + (anc ? " " + anc : ""), g, { style: "font-size:17px" });
+  });
+  const tr = G(s, { "data-step": 3 });
+  s.insertBefore(tr, s.querySelector("[data-step]"));
+  line(X(2018.45), Y(1.17e8), X(2026.67), Y(1e13), "arr c dash", tr, { style: "opacity:.35" });
+  tx(600, 640, "~100,000× in 8 years", "note", tr);
+})();
+
+// Slide 3: one model, many samples, vote
+(() => {
+  const s = svgOf("sample");
+  const cy = 452;
+  rect(80, cy - 40, 200, 80, "box", s, { rx: 6 }); tx(180, cy + 8, "question", "bt mid", s);
+  line(280, cy, 375, cy, "arr", s, { "marker-end": "url(#ah)" });
+  rect(380, cy - 55, 200, 110, "box ink", s, { rx: 8 }); tx(480, cy + 8, "same model", "bt mid", s, { style: "fill:var(--paper)" });
+  const ans = ["42", "42", "17", "42", "39"];
+  const fan = G(s, { "data-step": 1 }), hl = G(s, { "data-step": 2 });
+  ans.forEach((a, i) => {
+    const y = 220 + i * 100;
+    line(580, cy, 700, y + 32, "arr", fan, { "marker-end": "url(#ah)" });
+    if (a === "42") rect(700, y, 130, 64, "hlrect", hl, { rx: 6 });
+    rect(700, y, 130, 64, "box soft", fan, { rx: 6, style: "fill:none" });
+    tx(765, y + 42, a, "mono mid", fan);
+    tx(850, y + 40, `sample ${i + 1}`, "lbl", fan);
+    line(960, y + 32, 1095, cy, "arr", hl, { "marker-end": "url(#ah)" });
+  });
+  rect(1100, cy - 55, 200, 110, "box", hl, { rx: 8 }); tx(1200, cy - 5, "majority vote", "bt mid", hl); tx(1200, cy + 25, "or a verifier", "bt dim mid", hl);
+  const fin = G(s, { "data-step": 3 });
+  line(1300, cy, 1395, cy, "arr", fin, { "marker-end": "url(#ah)" });
+  rect(1400, cy - 40, 120, 80, "box hl", fin, { rx: 6 }); tx(1460, cy + 10, "42", "mono mid", fin, { style: "font-size:28px" });
+})();
+
+// Slide 4: thinking tokens
+(() => {
+  const s = svgOf("think");
+  const y = 250, h = 46;
+  for (let i = 0; i < 4; i++) rect(80 + i * 36, y, 28, h, "tk q", s, { rx: 3 });
+  tx(80, y - 18, "question", "lbl", s);
+  const th = G(s, { "data-step": 1 });
+  tx(250, y - 18, "thinking · hidden chain of thought", "lbl", th);
+  for (let i = 0; i < 40; i++) {
+    const r = rect(250 + i * 28, y, 22, h, "tk think", s, { rx: 3, "data-step": 1 });
+    r.style.transitionDelay = `${i * 30}ms`;
+  }
+  const an = G(s, { "data-step": 2 });
+  rect(1390, y, 130, h, "tk ans", an, { rx: 3 }); tx(1390, y - 18, "answer", "lbl", an);
+  // schematic chart
+  const ch = G(s, { "data-step": 3 });
+  const x0 = 140, x1 = 760, y0 = 790, y1 = 440;
+  line(x0, y0, x1, y0, "arr", ch); line(x0, y0, x0, y1, "arr", ch);
+  tx(x1, y0 + 34, "thinking tokens (log scale) →", "lbl end", ch);
+  tx(x0 - 18, y1 + 10, "accuracy", "lbl end", ch, { transform: `rotate(-90 ${x0 - 18} ${y1 + 10})` });
+  el("path", { d: `M ${x0 + 10} ${y0 - 40} C ${x0 + 220} ${y0 - 90}, ${x0 + 380} ${y0 - 220}, ${x1 - 20} ${y1 + 30}`, class: "mk-pen" }, ch);
+  tx(x0 + 360, y1 + 40, "keeps climbing", "note", ch);
+})();
+
+// Slide 5: harness with tools
+(() => {
+  const s = svgOf("tools");
+  const harness = G(s, { "data-step": 2 });
+  rect(150, 215, 1300, 580, "box soft", harness, { rx: 18, style: "fill:none; stroke:var(--cobalt); stroke-width:2.4; stroke-dasharray:10 8" });
+  tx(180, 775, "harness: run the model, call the tool, feed the result back, repeat", "lbl", harness, { style: "fill:var(--cobalt)" });
+  const cx = 800, cy = 500;
+  const tools = G(s, { "data-step": 1 });
+  [["run code", 360, 310], ["web search", 1240, 310], ["read files", 360, 690], ["terminal", 1240, 690]].forEach(([n, x, y]) => {
+    const dx = x - cx, dy = y - cy, L = Math.hypot(dx, dy);
+    line(cx + dx / L * 150, cy + dy / L * 75, x - dx / L * 150, y - dy / L * 60, "arr", tools, { "marker-start": "url(#ah)", "marker-end": "url(#ah)" });
+    rect(x - 120, y - 40, 240, 80, "box", tools, { rx: 6 }); tx(x, y + 8, n, "bt mid", tools);
+  });
+  rect(cx - 130, cy - 55, 260, 110, "box ink", s, { rx: 8 }); tx(cx, cy + 8, "same model", "bt mid", s, { style: "fill:var(--paper)" });
+  tx(800, 862, "the model didn't grow, its reach did", "note mid", G(s, { "data-step": 3 }));
+})();
+
+// Slide 6: orchestrator + workers
+(() => {
+  const s = svgOf("agents");
+  rect(800 - 140, 230, 280, 90, "box ink", s, { rx: 8 }); tx(800, 283, "lead agent", "bt mid", s, { style: "fill:var(--paper)" });
+  const w = G(s, { "data-step": 1 });
+  const xs = [380, 800, 1220], names = ["research", "write code", "test"];
+  xs.forEach((x, i) => {
+    line(800, 320, x, 485, "arr", w, { "marker-end": "url(#ah)" });
+    rect(x - 130, 490, 260, 80, "box", w, { rx: 6 }); tx(x, 538, names[i], "bt mid", w);
+    tx(x, 600, "agent", "lbl mid", w);
+  });
+  const c = G(s, { "data-step": 2 });
+  el("path", { d: "M 510 560 C 590 660, 670 660, 700 590", class: "arr c dash", "marker-start": "url(#ahc)", "marker-end": "url(#ahc)" }, c);
+  el("path", { d: "M 930 560 C 1010 660, 1090 660, 1120 590", class: "arr c dash", "marker-start": "url(#ahc)", "marker-end": "url(#ahc)" }, c);
+  tx(1000, 712, "share results, review each other", "note mid", c);
+  tx(1050, 270, "plans, splits the work, merges answers", "note", G(s));
+})();
+
+// Slide 7: words vs inside
+(() => {
+  const s = svgOf("words");
+  line(800, 230, 800, 820, "gridl", s, { style: "stroke:var(--line); stroke-width:2" });
+  tx(100, 270, "Methods 1–4", "lbl", s);
+  tx(100, 320, "think in words", "disp it", s);
+  for (let r = 0; r < 6; r++) for (let i = 0; i < 18; i++) {
+    const t = rect(100 + i * 34, 370 + r * 44, 26, 32, "tk think", s, { rx: 3 });
+    if (r === 5 && i > 9) t.remove();
+  }
+  ["Every extra thought is a token:", "generated one at a time, stored in", "context, read back on every step."].forEach((t, i) => tx(100, 680 + i * 34, t, "bt", s));
+  const R = G(s, { "data-step": 1 });
+  tx(900, 270, "Method 5", "lbl", R);
+  tx(900, 320, "think inside", "disp it", R);
+  rect(900, 380, 90, 50, "tk q", R, { rx: 4 }); tx(1010, 414, "one token", "bt dim", R);
+  rect(900, 470, 320, 130, "box", R, { rx: 8 });
+  for (let i = 0; i < 6; i++) rect(915 + i * 50, 485, 40, 100, "layer r", R, { rx: 2 });
+  el("path", { d: "M 1220 500 C 1330 500, 1330 570, 1220 570", class: "arr c flow", "data-on": 1, "marker-end": "url(#ahc)" }, R);
+  tx(1335, 545, "× N", "disp", R, { style: "fill:var(--cobalt)" });
+  ["Extra thought = re-running layers", "on the same token. No new tokens,", "no new weights."].forEach((t, i) => tx(900, 680 + i * 34, t, "bt", R));
+  const hl = G(s, { "data-step": 2 });
+  rect(896, 652, 375, 38, "hlrect", hl);
+  tx(1380, 760, "in latent space", "note", hl);
+})();
+
+// Slide 8: standard stack vs looped block
+(() => {
+  const s = svgOf("loop");
+  tx(400, 230, "standard transformer", "lbl mid", s);
+  for (let i = 0; i < 6; i++) {
+    const y = 700 - i * 72;
+    rect(260, y, 280, 56, "box", s, { rx: 6 }); tx(400, y + 36, `layer ${i + 1}`, "bt mid", s);
+  }
+  line(400, 790, 400, 760, "arr", s, { "marker-end": "url(#ah)" });
+  tx(400, 820, "6 layers = 6 sets of weights", "bt dim mid", G(s, { "data-step": 3 }));
+  const L = G(s, { "data-step": 1 });
+  tx(1150, 230, "looped transformer", "lbl mid", L);
+  rect(1010, 340, 280, 56, "box", L, { rx: 6 }); tx(1150, 376, "output layers", "bt mid", L);
+  rect(1010, 450, 280, 170, "box", L, { rx: 8, style: "fill:#DCE5F7; stroke:var(--cobalt)" }); tx(1150, 545, "shared block", "bt mid", L);
+  rect(1010, 700, 280, 56, "box", L, { rx: 6 }); tx(1150, 736, "input layers", "bt mid", L);
+  line(1150, 700, 1150, 624, "arr", L, { "marker-end": "url(#ah)" });
+  line(1150, 450, 1150, 400, "arr", L, { "marker-end": "url(#ah)" });
+  line(1150, 790, 1150, 760, "arr", L, { "marker-end": "url(#ah)" });
+  const lp = G(s, { "data-step": 2 });
+  el("path", { d: "M 1292 470 C 1400 470, 1400 600, 1292 600", class: "arr c flow", "data-on": 2, "marker-end": "url(#ahc)" }, lp);
+  tx(1410, 548, "× N", "disp", lp, { style: "fill:var(--cobalt)" });
+  tx(1150, 820, "1 block run N times = more depth, same weights", "bt dim mid", G(s, { "data-step": 3 }));
+  const as = G(s, { "data-step": 4 });
+  tx(1150, 290, "rumored: OpenAI's Astra (GPT-6) loops too", "note mid", as);
+})();
+
+// Slide 9: Dory, horizontal
+(() => {
+  const s = svgOf("dory");
+  const cy = 480, top = 400, h = 160;
+  tx(70, cy + 7, "token", "mono", s);
+  const I = G(s, { "data-step": 1 });
+  line(148, cy, 196, cy, "arr", I, { "marker-end": "url(#ah)" });
+  layered(I, 200, top, 220, h, 14);
+  tx(310, top + h + 36, "input · 14 layers", "lbl mid", I);
+  const R = G(s, { "data-step": 2 });
+  line(420, cy, 556, cy, "arr", R, { "marker-end": "url(#ah)" });
+  layered(R, 560, top, 440, h, 24, "layer r");
+  tx(840, top + h + 36, "recurrent · 24 layers · shared", "lbl mid", R);
+  const Lp = G(s, { "data-step": 3 });
+  el("path", { d: "M 960 396 C 960 270, 600 270, 600 392", class: "arr c flow", "data-on": 3, "marker-end": "url(#ahc)" }, Lp);
+  tx(780, 262, "× k loops  (1 to 4)", "disp mid", Lp, { style: "fill:var(--cobalt); font-size:32px" });
+  const Rj = G(s, { "data-step": 4 });
+  el("path", { d: `M 488 ${cy} V 660 H 660 V ${top + h + 6}`, class: "arr c dash", "marker-end": "url(#ahc)" }, Rj);
+  el("circle", { cx: 488, cy, r: 5, fill: "var(--cobalt)" }, Rj);
+  tx(690, 690, "input re-added on every loop", "note", Rj);
+  const O = G(s, { "data-step": 5 });
+  line(1000, cy, 1136, cy, "arr", O, { "marker-end": "url(#ah)" });
+  layered(O, 1140, top, 220, h, 14);
+  tx(1250, top + h + 36, "output · 14 layers", "lbl mid", O);
+  line(1360, cy, 1408, cy, "arr", O, { "marker-end": "url(#ah)" });
+  tx(1418, cy + 7, "next", "mono", O);
+  const T = G(s, { "data-step": 6 });
+  tx(80, 790, "same weights", "lbl", T);
+  tx(80, 818, "layer passes per token →", "lbl", T);
+  [["1 loop", "52"], ["2 loops", "76"], ["3 loops", "100"], ["4 loops", "124"]].forEach(([a, b], i) => {
+    const x = 520 + i * 250;
+    tx(x, 790, a, "lbl", T);
+    tx(x, 836, b, "disp", T);
+  });
+})();
+
+// Slide 10: partial steps toward the block's proposal
+(() => {
+  const s = svgOf("update");
+  const P = [[160, 720], [520, 360], [760, 640], [720, 280]];
+  let cur = P[0];
+  el("circle", { cx: cur[0], cy: cur[1], r: 11, fill: "var(--ink)" }, s);
+  tx(cur[0] + 20, cur[1] + 40, "s₀ · start", "mono", s);
+  for (let i = 1; i < 4; i++) {
+    const b = [.35, .6, .3][i - 1], r = P[i], nxt = [cur[0] + b * (r[0] - cur[0]), cur[1] + b * (r[1] - cur[1])];
+    const g = G(s, { "data-step": i === 1 ? 1 : 2 });
+    if (i === 3) g.style.transitionDelay = "350ms";
+    line(cur[0], cur[1], r[0], r[1], "arr dash", g, { style: "stroke:var(--pencil)" });
+    el("circle", { cx: r[0], cy: r[1], r: 10, fill: "var(--sheet)", stroke: "var(--pencil)", "stroke-width": 2.5 }, g);
+    tx(r[0] + (i === 1 ? -18 : 18), r[1] + 7, i === 1 ? "proposal · r₁" : `r${"₁₂₃"[i - 1]}`, i === 1 ? "mono end" : "mono", g, { style: "fill:var(--pencil)" });
+    const L = Math.hypot(nxt[0] - cur[0], nxt[1] - cur[1]);
+    line(cur[0], cur[1], nxt[0] - (nxt[0] - cur[0]) / L * 14, nxt[1] - (nxt[1] - cur[1]) / L * 14, "arr c", g, { "marker-end": "url(#ahc)", style: "stroke-width:3.5" });
+    el("circle", { cx: nxt[0], cy: nxt[1], r: 11, fill: "var(--cobalt)" }, g);
+    if (i === 3) tx(nxt[0] - 22, nxt[1] + 6, "s₃", "mono end", g, { style: "fill:var(--cobalt)" });
+    else tx(nxt[0], nxt[1] + 42, `s${"₁₂₃"[i - 1]}`, "mono mid", g, { style: "fill:var(--cobalt)" });
+    const mx = (cur[0] + nxt[0]) / 2, my = (cur[1] + nxt[1]) / 2;
+    tx(mx + [-22, 0, 20][i - 1], my + [0, -18, 6][i - 1], `β ≈ ${Math.round(b * 100)}%`, ["lbl end", "lbl mid", "lbl"][i - 1], g, { style: "fill:var(--cobalt); text-transform:none" });
+    if (i === 1) tx(340, 755, "learned step size (starts at 35%)", "note", g);
+    cur = nxt;
+  }
+})();
+
+// Slide 11: one-loop tax bars
+(() => {
+  const s = svgOf("tax");
+  const yb = 740, yt = 260, max = 80, Y = v => yb - v / max * (yb - yt);
+  [0, 20, 40, 60, 80].forEach(v => { line(140, Y(v), 1000, Y(v), "gridl", s); tx(126, Y(v) + 5, v, "axl end", s); });
+  line(140, yb, 1000, yb, "arr", s);
+  [["non-looped", "bar1"], ["looped, run at 1 loop", "bar4"]].forEach(([n, c], i) => {
+    rect(160 + i * 220, 196, 22, 22, c, s); tx(192 + i * 220, 214, n, "mono", s, { style: "font-size:17px" });
+  });
+  [[340, "Huginn", "ARC-Easy", [46.4, 34.9], 1, "−11.5 pts"], [780, "Dory 4B", "ten-task average", [65.65, 65.13], 2, "−0.5 pts"]].forEach(([cx, a, b, vals, st, nt]) => {
+    const g = G(s, { "data-step": st });
+    vals.forEach((v, i) => {
+      const x = cx - 105 + i * 120;
+      rect(x, Y(v), 90, yb - Y(v), i ? "bar4" : "bar1", g);
+      tx(x + 45, Y(v) - 10, v.toFixed(1), "val", g);
+    });
+    tx(cx, yb + 32, a, "lbl mid", g); tx(cx, yb + 54, b, "lbl mid", g);
+    tx(cx + 60, Y(vals[0]) - 50, nt, "note mid", g);
+  });
+})();
+
+// Slide 12: training timeline
+(() => {
+  const s = svgOf("train");
+  const y = 300, h = 64;
+  const a = G(s, { "data-step": 1 });
+  tx(80, y - 24, "pre-training · 7T tokens", "lbl", a);
+  rect(80, y, 500, h, "bar1", a); tx(330, y + 41, "1 loop only", "mono mid", a);
+  const b = G(s, { "data-step": 2 });
+  rect(580, y, 500, h, "bar4", b); tx(830, y + 41, "mixed: 1 to 4 loops", "mono mid", b, { style: "fill:var(--sheet)" });
+  line(580, y - 40, 580, y + h + 40, "arr c", b, { style: "stroke-width:3" });
+  tx(596, y + h + 70, "switch: the loop-conditioning layers start at zero,", "note", b);
+  tx(596, y + h + 104, "so the model starts as the exact 1-loop checkpoint", "note", b);
+  const c = G(s, { "data-step": 3 });
+  [["mid-train", "50B · 256K", 1110, 150], ["SFT", "", 1280, 110], ["RL", "", 1410, 110]].forEach(([n, sub, x, w]) => {
+    rect(x, y, w, h, "bar4", c); tx(x + w / 2, y + 41, n, "mono mid", c, { style: "fill:var(--sheet); font-size:18px" });
+    if (sub) tx(x, y - 24, sub, "lbl", c);
+  });
+  tx(1520, y + h + 36, "all mixed depth", "lbl end", c);
+})();
+
+// Slide 13: accuracy vs loops + output tokens
+(() => {
+  const s = svgOf("results");
+  const x0 = 160, x1 = 860, yb = 720, yt = 260, lo = 16, hi = 34;
+  const Y = v => yb - (v - lo) / (hi - lo) * (yb - yt), X = k => x0 + 60 + (k - 1) * (x1 - x0 - 120) / 3;
+  [16, 20, 24, 28, 32].forEach(v => { line(x0, Y(v), x1, Y(v), "gridl", s); tx(x0 - 14, Y(v) + 5, v, "axl end", s); });
+  [1, 2, 3, 4].forEach(k => tx(X(k), yb + 32, `${k} loop${k > 1 ? "s" : ""}`, "axl mid", s));
+  tx(x0, 230, "AA-Index estimate · Dory 4B vs. non-looped models", "lbl", s);
+  // non-looped reference models (dashed), label above or below the line
+  [["Qwen3.6-35B-A3B", 32, -10], ["Gemma4-26B-A4B", 26, -10], ["Nemotron-3.5-Lightning", 25, 26], ["Qwen3.5-9B", 22, -10], ["Qwen3.5-4B", 18, -10]].forEach(([n, v, dy]) => {
+    line(x0, Y(v), x1, Y(v), "arr dash", s, { style: "stroke:var(--pencil); opacity:.7" });
+    tx(x1, Y(v) + dy, `${n} · ${v}`, "axl end", s);
+  });
+  const v = [17.52, 25.57, 27.93, 29.23];
+  const L = G(s, { "data-step": 1 });
+  el("polyline", { points: v.map((y, i) => `${X(i + 1)},${Y(y)}`).join(" "), fill: "none", stroke: "var(--cobalt)", "stroke-width": 3.5, "stroke-linejoin": "round" }, L);
+  v.forEach((y, i) => { el("circle", { cx: X(i + 1), cy: Y(y), r: 8, fill: "var(--cobalt)" }, L); tx(X(i + 1) + (i ? 0 : 34), Y(y) + (i ? -20 : 34), Math.round(y), "val", L); });
+  tx(X(2) + 30, Y(19.9), "2 loops ≈ a 26B model", "note", G(s, { "data-step": 2 }));
+  // output tokens
+  const T = G(s, { "data-step": 3 }), base = 720, sc = 380;
+  tx(1000, 230, "output tokens vs. 1 loop", "lbl", T);
+  [1, .78, .70, .67].forEach((r, i) => {
+    const x = 1010 + i * 125;
+    rect(x, base - r * sc, 80, r * sc, i ? "bar4" : "bar1", T);
+    tx(x + 40, base - r * sc - 10, `${r.toFixed(2)}×`, "val", T);
+    tx(x + 40, base + 32, `${i + 1} loop${i ? "s" : ""}`, "axl mid", T);
+  });
+  line(990, base, 1520, base, "arr", T, { style: "stroke-width:1.5" });
+  tx(1520, 300, "~⅓ shorter answers", "note end", G(s, { "data-step": 4 }));
+})();
+
+// Slide 14: compute dial + KV cache
+(() => {
+  const s = svgOf("dial");
+  const cx = 380, cy = 540, r = 150;
+  el("circle", { cx, cy, r, class: "box" }, s);
+  el("circle", { cx, cy, r: r - 22, class: "box soft", style: "fill:#EEF2F5" }, s);
+  [[-60, "1 loop", "1× cost"], [-20, "2", ""], [20, "3", ""], [60, "4 loops", "~2× latency"]].forEach(([a, n, sub]) => {
+    const rad = a * Math.PI / 180, sx = Math.sin(rad), sy = -Math.cos(rad);
+    line(cx + sx * (r + 6), cy + sy * (r + 6), cx + sx * (r + 24), cy + sy * (r + 24), "arr", s, { style: "stroke-width:3" });
+    const lx = cx + sx * (r + (sub ? 110 : 56)), ly = cy + sy * (r + (sub ? 70 : 52));
+    tx(lx, ly - (sub ? 6 : -6), n, "mono mid", s); if (sub) tx(lx, ly + 20, sub, "lbl mid", s);
+  });
+  const p0 = G(s, { transform: `translate(${cx} ${cy})` });
+  let p = p0;
+  [1, 2, 3].forEach(n => { p = G(p, { class: "rot", "data-on": n }); });
+  const p3 = G(p, { transform: "rotate(-60)" });
+  line(0, 0, 0, -(r - 30), "arr c", p3, { style: "stroke-width:6; stroke-linecap:round" });
+  el("circle", { cx: 0, cy: 0, r: 14, fill: "var(--cobalt)" }, p0);
+  tx(cx, cy + r + 60, "one checkpoint · no retraining", "lbl mid", s);
+  line(800, 230, 800, 820, "gridl", s, { style: "stroke:var(--line); stroke-width:2" });
+  // KV cache
+  const base = 700, u = 50;
+  tx(880, 260, "attention kv memory", "lbl", s);
+  const A = G(s, { "data-step": 4 });
+  [[1, 3.0], [4, 7.5]].forEach(([k, g], i) => {
+    const x = 920 + i * 110;
+    rect(x, base - g * u, 80, g * u, "bar2", A); tx(x + 40, base - g * u - 10, `${g.toFixed(1)} GiB`, "val", A); tx(x + 40, base + 28, `${k} loop${k > 1 ? "s" : ""}`, "axl mid", A);
+  });
+  tx(1015, base + 64, "per_loop", "mono mid", A);
+  tx(1015, base + 92, "one cache per loop", "lbl mid", A);
+  const B = G(s, { "data-step": 5 });
+  [[1, 3.0], [4, 3.0]].forEach(([k, g], i) => {
+    const x = 1250 + i * 110;
+    rect(x, base - g * u, 80, g * u, "bar4", B); tx(x + 40, base - g * u - 10, `${g.toFixed(1)} GiB`, "val", B); tx(x + 40, base + 28, `${k} loop${k > 1 ? "s" : ""}`, "axl mid", B);
+  });
+  tx(1345, base + 64, "last_loop", "mono mid", B);
+  tx(1345, base + 92, "each loop overwrites", "lbl mid", B);
+  tx(1345, base - 230, "most scores within 3 pts", "note mid", B);
+  line(890, base, 1530, base, "arr", s, { style: "stroke-width:1.5" });
+})();
+
+// Fewer builds: per slide, old step -> new step (0 = visible from the start). Unlisted steps stay as they are.
+const MERGE = {
+  bigger:  { 1: 0, 2: 0, 3: 0, 4: 1, 5: 1, 6: 1 },
+  sample:  { 2: 1, 3: 1, 4: 2 },
+  think:   { 2: 1, 3: 2, 4: 2 },
+  tools:   { 2: 1, 3: 1 },
+  agents:  { 2: 1, 3: 2 },
+  words:   { 2: 1 },
+  loop:    { 2: 1, 3: 1, 4: 2 },
+  dory:    { 2: 1, 3: 1, 5: 1, 4: 2, 6: 3 },
+  update:  { 2: 1, 3: 2, 4: 2 },
+  tax:     { 2: 1, 3: 2, 4: 2, 5: 2, 6: 2 },
+  train:   { 2: 1, 3: 1, 4: 2, 5: 2 },
+  results: { 2: 1, 3: 2, 4: 2 },
+  dial:    { 2: 1, 3: 1, 4: 2, 5: 2 },
+  recap:   { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 1 },
+};
+document.querySelectorAll(".slide").forEach(sl => {
+  const m = MERGE[sl.dataset.slide]; if (!m) return;
+  sl.querySelectorAll("[data-step]").forEach(e => { const n = m[e.dataset.step]; if (n === 0) e.removeAttribute("data-step"); else if (n) e.dataset.step = n; });
+  sl.querySelectorAll("[data-on]").forEach(e => { const n = m[e.dataset.on]; if (n !== undefined) e.dataset.on = n; });
+});
+
+// Generic builder for slides without their own controller: reveals [data-step] elements in order
+function stepper(slide) {
+  const els = [...slide.querySelectorAll("[data-step]")];
+  const ons = [...slide.querySelectorAll("[data-on]")];
+  const max = Math.max(0, ...[...els.map(e => +e.dataset.step), ...ons.map(e => +e.dataset.on)].filter(Number.isFinite));
+  let k = 0;
+  // data-step: hidden until step n. data-on: gets class "on" from step n (for moves, not reveals). Listeners can watch the "k" event.
+  const render = () => {
+    els.forEach(e => e.classList.toggle("pending", +e.dataset.step > k));
+    ons.forEach(e => e.classList.toggle("on", +e.dataset.on <= k));
+    slide.dispatchEvent(new CustomEvent("k", { detail: k }));
+  };
+  return {
+    // set the entry state instantly; only clicks animate
+    enter(dir) { k = dir < 0 ? max : 0; slide.classList.add("snap"); render(); slide.offsetWidth; slide.classList.remove("snap"); },
+    step() { if (k >= max) return false; k++; render(); return true; },
+    back() { if (k === 0) return false; k--; render(); return true; },
+  };
+}
+document.querySelectorAll(".slide").forEach(sl => { if (!controllers[sl.dataset.slide]) controllers[sl.dataset.slide] = stepper(sl); });
+
+/* ---------- Deck navigation ---------- */
+const slides = [...document.querySelectorAll(".slide")];
+let cur = 0;
+const counter = document.getElementById("counter");
+const ctl = i => controllers[slides[i].dataset.slide];
+function go(i) {
+  if (i < 0 || i >= slides.length) return;
+  const dir = i < cur ? -1 : 1;
+  ctl(cur)?.leave?.();
+  slides[cur].classList.remove("current");
+  cur = i;
+  slides[cur].classList.add("current");
+  ctl(cur)?.enter?.(dir);
+  counter.textContent = `${cur + 1} / ${slides.length}`;
+  try { history.replaceState(null, "", "#" + (cur + 1)); } catch {}
+}
+addEventListener("keydown", e => {
+  const c = ctl(cur);
+  if (c?.key?.(e)) { e.preventDefault(); return; }
+  if (["ArrowRight", "PageDown", "Enter"].includes(e.key)) { e.preventDefault(); if (!c?.step?.()) go(cur + 1); }
+  else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); if (!c?.back?.()) go(cur - 1); }
+  else if (e.key.toLowerCase() === "f") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
+});
+addEventListener("click", e => { if (e.button === 0) dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" })); });
+
+const hint = document.getElementById("hint");
+let hintT;
+const showHint = () => { hint.classList.remove("gone"); clearTimeout(hintT); hintT = setTimeout(() => hint.classList.add("gone"), 3000); };
+addEventListener("mousemove", showHint);
+showHint();
+
+go(Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1)));
+</script>
+</body>
+</html>

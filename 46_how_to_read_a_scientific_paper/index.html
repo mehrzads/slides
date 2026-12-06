@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to Read a Scientific Paper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Caveat:wght@600&display=swap">
+<style>
+/* Deck: full-window 16:9 slides on lab graph paper, letterboxed. Add slides as <section class="slide"> inside #deck. */
+:root {
+  --paper: #E8EDF1;
+  --grid: #D2DBE3;
+  --grid-major: #BFCBD6;
+  --ink: #18273A;
+  --pencil: #7A8796;
+  --highlighter: #F4DE3A;
+  --cobalt: #1F4FBF;
+  --frame: #CBD4DC;
+  --night: #0E1724;
+  --display: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+  --sheet: #FBFCFD;
+  --line: #B9C3CD;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--frame); color: var(--ink); overflow: hidden; }
+
+#deck { position: fixed; inset: 0; display: grid; place-items: center; }
+.slide {
+  position: absolute;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 5% 8.889%, 5% 8.889%, 1% 1.778%, 1% 1.778%;
+  overflow: hidden;
+  visibility: hidden;
+}
+.slide.current { visibility: visible; }
+.slide svg { display: block; width: 100%; height: 100%; }
+
+.eyebrow { font: 500 15px var(--mono); letter-spacing: .14em; text-transform: uppercase; fill: var(--pencil); }
+.title { font: 400 58px var(--display); fill: var(--ink); letter-spacing: -.01em; }
+.title tspan.it { font-style: italic; }
+.mode { font: 500 14px var(--mono); letter-spacing: .14em; text-transform: uppercase; fill: var(--pencil); }
+.axis line, .axis path { stroke: var(--ink); stroke-width: 1.2; fill: none; }
+.axis text { font: 400 14px var(--mono); fill: var(--pencil); }
+
+.edge { fill: none; stroke: var(--ink); stroke-width: 1.3; stroke-opacity: .5;
+  stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .5s ease, stroke-opacity .6s, stroke .6s, stroke-width .6s; }
+.hl { fill: none; stroke: var(--highlighter); stroke-width: 22; stroke-linecap: round; stroke-opacity: .75;
+  stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s cubic-bezier(.6,.05,.3,1); mix-blend-mode: multiply; }
+.node circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2.2; transition: fill .6s, stroke .6s; }
+.node .dot { fill: var(--ink); stroke: none; }
+.node .stall { stroke: var(--ink); stroke-width: 2; }
+.node { transition: opacity .6s; }
+.hidden { opacity: 0; }
+.edge.hidden { opacity: 1; stroke-dashoffset: 1; }
+svg.hindsight .hl { stroke-dashoffset: 0; }
+svg.hindsight .edge.path { stroke: var(--cobalt); stroke-opacity: 1; stroke-width: 3; }
+svg.hindsight .edge:not(.path) { stroke-opacity: .2; }
+svg.hindsight .node:not(.path) { opacity: .35; }
+svg.hindsight .node.path circle { stroke: var(--cobalt); }
+svg.hindsight .node.path .dot { fill: var(--cobalt); }
+.legend { opacity: 0; transition: opacity .8s .9s; }
+svg.hindsight .legend { opacity: 1; }
+.legend text { font: 400 14px var(--mono); fill: var(--ink); }
+
+/* Slide 2: the room goes dark around one paper */
+.dark { fill: var(--night); opacity: 0; transition: opacity 1.4s ease; }
+svg.spot .dark { opacity: .86; }
+.lit { opacity: 0; transition: opacity .8s .7s; }
+svg.spot .lit { opacity: 1; }
+.lit .ring { fill: var(--highlighter); fill-opacity: .35; stroke: var(--highlighter); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: breathe 2.4s ease-in-out infinite; }
+.lit .body { fill: var(--highlighter); stroke: var(--ink); stroke-width: 2.4; }
+.lit .core { fill: var(--ink); }
+@keyframes breathe { 50% { transform: scale(1.25); fill-opacity: .15; } }
+svg .title, svg .eyebrow { transition: fill 1.2s; }
+svg.spot .title { fill: var(--paper); }
+svg.spot .eyebrow { fill: var(--highlighter); }
+
+/* ---------- HTML slides (three passes). 1cqw = 16 SVG units on the 1600-wide slides. ---------- */
+.slide { container-type: inline-size; }
+.hd { position: absolute; left: 5cqw; top: 3.4cqw; right: 5cqw; display: grid; gap: .5cqw; }
+.h-eyebrow { font: 500 .95cqw var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--pencil); }
+.h-title { margin: 0; font: 400 3.6cqw/1.05 var(--display); letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
+.h-title i { font-style: italic; }
+.credit { position: absolute; left: 5cqw; bottom: 2.2cqw; font: 400 .8cqw var(--mono); color: var(--pencil); }
+.credit i { font-family: var(--body); }
+[data-step] { transition: opacity .5s, transform .5s; }
+.pending { opacity: 0 !important; transform: translateY(.4cqw); }
+svg .pending { transform: none; }
+
+/* Overview: time each pass takes, on one scale */
+.passes { position: absolute; left: 5cqw; right: 5cqw; top: 15.5cqw; display: grid; gap: 2.3cqw; }
+.prow { display: grid; grid-template-columns: 13cqw 1fr; gap: 0 2cqw; align-items: start; }
+.prow .pn { font: 400 2.2cqw/1 var(--display); }
+.prow .pn small { display: block; margin-top: .5cqw; font: 500 .9cqw var(--mono); color: var(--pencil); letter-spacing: .04em; }
+.track { position: relative; height: 2.2cqw; border-left: 1.5px solid var(--ink); }
+.bar { position: absolute; top: 0; bottom: 0; left: 0; background: var(--ink); }
+.bar.range { background: repeating-linear-gradient(135deg, var(--ink) 0 2px, transparent 2px 7px); opacity: .55; }
+.track .t { position: absolute; top: 50%; transform: translateY(-50%); font: 500 1cqw var(--mono); color: var(--ink); white-space: nowrap; margin-left: .8cqw; padding: .1cqw .4cqw; background: var(--paper); }
+.goal { grid-column: 2; margin-top: .9cqw; display: flex; flex-wrap: wrap; gap: .4cqw 2.4cqw; font: 400 1.3cqw/1.35 var(--body); }
+.goal b { font-weight: 600; }
+.goal .exit { color: var(--pencil); }
+.goal .exit::before { content: "→ "; }
+.scale { position: absolute; left: calc(5cqw + 15cqw); right: 5cqw; top: 13.3cqw; height: 1.4cqw; font: 400 .8cqw var(--mono); color: var(--pencil); }
+.scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+
+/* Pass slides: marked-up page on the left, steps on the right */
+.slide svg.page { position: absolute; left: 1cqw; top: 10.6cqw; width: 42cqw; height: auto; overflow: visible; }
+.sheet { fill: var(--sheet); stroke: var(--line); stroke-width: 1; }
+.pl { stroke: var(--line); stroke-width: 4; stroke-linecap: round; }
+.pl.heavy { stroke: var(--ink); stroke-width: 9; }
+.pl.head { stroke: var(--ink); stroke-width: 5; }
+.pl.mid { stroke: #8D99A6; stroke-width: 5; }
+.pl.math { stroke: #8D99A6; stroke-width: 3; stroke-dasharray: 6 5; }
+.fig { fill: #EEF2F5; stroke: var(--line); }
+.figmark { fill: none; stroke: #8D99A6; stroke-width: 2; }
+.mk-hl { fill: var(--highlighter); opacity: .7; mix-blend-mode: multiply; }
+.mk-fade { fill: var(--sheet); opacity: .78; }
+.mk-strike { stroke: #B4413A; stroke-width: 2.5; }
+.mk-pen { fill: none; stroke: var(--cobalt); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.mk-note { font: 600 27px var(--hand); fill: var(--cobalt); }
+
+.steps { position: absolute; left: 47cqw; right: 5cqw; top: 13.2cqw; margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 1.5cqw; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 2.6cqw 1fr; gap: 1cqw; font: 400 1.35cqw/1.4 var(--body); color: var(--ink); max-width: 46ch; }
+.steps li::before { content: counter(s); font: 400 2cqw/1 var(--display); color: var(--cobalt); padding-top: .15cqw; }
+.steps b { font-weight: 600; }
+.steps .sub { display: block; color: var(--pencil); font-size: .88em; margin-top: .25cqw; }
+.cs { display: grid; grid-template-columns: max-content 1fr; gap: .3cqw 1cqw; margin-top: .5cqw; font-size: .9em; }
+.cs dt { font: 600 1.1cqw var(--mono); color: var(--ink); letter-spacing: .03em; }
+.cs dd { margin: 0; color: var(--pencil); }
+.outcome { position: absolute; left: 47cqw; right: 5cqw; bottom: 3.6cqw; padding: 1.1cqw 1.4cqw; border-left: .35cqw solid var(--highlighter); background: color-mix(in srgb, var(--sheet) 85%, transparent); font: 400 1.3cqw/1.4 var(--body); max-width: 50cqw; }
+.outcome b { font-weight: 600; }
+.outcome .k { display: block; font: 500 .85cqw var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--pencil); margin-bottom: .3cqw; }
+
+/* Story vs paper */
+.slide svg.duo { position: absolute; left: 3cqw; top: 11cqw; width: 62cqw; height: auto; overflow: visible; }
+.duo .cap { font: 400 30px var(--display); fill: var(--ink); }
+.duo .cap.it { font-style: italic; }
+.duo .sub { font: 500 13px var(--mono); letter-spacing: .12em; text-transform: uppercase; fill: var(--pencil); }
+.hop { fill: none; stroke: var(--cobalt); stroke-width: 3.2; stroke-linecap: round; }
+.hopdot { fill: var(--cobalt); }
+.hopn { font: 600 15px var(--mono); fill: var(--sheet); }
+.claims { position: absolute; left: 67cqw; right: 5cqw; top: 15cqw; display: grid; gap: 2.2cqw; }
+.claims p { margin: 0; font: 400 1.4cqw/1.45 var(--body); color: var(--ink); max-width: 30ch; }
+.claims b { font-weight: 600; display: block; font-size: 1.12em; margin-bottom: .2cqw; }
+
+/* Two questions: reader's goal vs authors' reasons, the paper between them */
+.why { position: absolute; left: 5cqw; right: 5cqw; top: 13cqw; display: grid; grid-template-columns: 1fr 13cqw 1fr; gap: 3cqw; align-items: start; }
+.wcol h3 { margin: 0; font: 400 2.3cqw/1.1 var(--display); color: var(--ink); }
+.wcol h3 i { font-style: italic; }
+.wsub { margin: .5cqw 0 1.6cqw; font: 400 1.1cqw/1.4 var(--mono); color: var(--pencil); }
+.goals, .motives { margin: 0; padding: 0; list-style: none; display: grid; gap: 1cqw; font: 400 1.35cqw/1.35 var(--body); color: var(--ink); }
+.goals li { display: grid; grid-template-columns: 1.6cqw 1fr; gap: .9cqw; align-items: start; }
+.box { width: 1.4cqw; height: 1.4cqw; margin-top: .15cqw; border: 2px solid var(--ink); border-radius: 2px; position: relative; }
+.slide svg.tick { position: absolute; left: -.1cqw; top: -.7cqw; width: 2cqw; height: 2cqw; overflow: visible; }
+.tick path { fill: none; stroke: var(--cobalt); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.motives li { padding: .5cqw 1cqw; background: var(--sheet); border: 1px solid var(--grid-major); border-radius: 2px; justify-self: start; }
+.slide svg.mini { width: 100%; height: auto; margin-top: 4cqw; filter: drop-shadow(0 .4cqw .6cqw rgba(24,39,58,.12)); }
+.outcome.wide { max-width: none; left: 5cqw; }
+
+/* Presenter hint: fades after a few seconds, returns on mouse move */
+#hint {
+  position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  font: 400 12px var(--mono); color: var(--ink); background: var(--paper); border: 1px solid var(--grid-major);
+  border-radius: 3px; padding: 6px 10px; white-space: nowrap; transition: opacity .6s; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis;
+}
+#hint.gone { opacity: 0; }
+#counter { position: fixed; right: 16px; top: calc(12px + env(safe-area-inset-top, 0px)); font: 400 12px var(--mono); color: var(--pencil); }
+
+@media (prefers-reduced-motion: reduce) {
+  .edge, .hl, .node, .legend, .dark, .lit, .title, .eyebrow { transition: none !important; }
+  .lit .ring { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+  <!-- Slide 1: science is messy -->
+  <section class="slide" data-slide="tangle">
+    <svg viewBox="0 0 1600 900" role="img" aria-label="A tangled graph of about 95 papers linked by which work built on which. One path through it is highlighted at the end."></svg>
+  </section>
+
+  <!-- Slide 2: two questions before you read -->
+  <section class="slide" data-slide="why">
+    <div class="hd">
+      <div class="h-eyebrow">Before you open it</div>
+      <h2 class="h-title">Two questions before you read</h2>
+    </div>
+    <div class="why">
+      <div class="wcol" data-step="1">
+        <h3>What do <i>you</i> want from it?</h3>
+        <p class="wsub">Pick one. It decides how far you read.</p>
+        <ul class="goals">
+          <li><span class="box"></span>The main idea, for a class or a talk</li>
+          <li><span class="box"></span>A method or tool you can use</li>
+          <li><span class="box"></span>The evidence behind a claim someone cited</li>
+          <li><span class="box"><svg class="tick" data-step="2" viewBox="0 0 20 20"><path d="M3,11 L8,16 L18,3"/></svg></span>A map of a field that's new to you</li>
+          <li><span class="box"></span>Everything, because you'll build on it or review it</li>
+        </ul>
+      </div>
+      <svg class="mini" viewBox="0 0 460 650" aria-hidden="true"></svg>
+      <div class="wcol" data-step="3">
+        <h3>Why did <i>they</i> write it?</h3>
+        <p class="wsub">Authors are people, with deadlines.</p>
+        <ul class="motives">
+          <li>To finish a PhD and graduate</li>
+          <li>To show their peers the work, and be first</li>
+          <li>To win the next grant</li>
+          <li>To get a job, or tenure</li>
+          <li>To share a result they find exciting</li>
+        </ul>
+      </div>
+    </div>
+    <div class="outcome wide" data-step="4"><span class="k">Why it matters</span><b>Your goal</b> decides how deep you read. <b>Their goals</b> shape what they play up, and what they leave out.</div>
+  </section>
+
+  <!-- Slide 3: you land in the middle -->
+  <section class="slide" data-slide="landing">
+    <svg viewBox="0 0 1600 900" role="img" aria-label="The same tangle of papers, darkened, with a single paper in the middle lit up."></svg>
+  </section>
+
+  <!-- Slide 4: a paper is not a story -->
+  <section class="slide" data-slide="notastory">
+    <div class="hd">
+      <div class="h-eyebrow">Before you start reading</div>
+      <h2 class="h-title">A paper is <i>not</i> a story.</h2>
+    </div>
+    <svg class="duo" viewBox="0 0 1000 640" aria-label="Left: a story page read straight from top to bottom. Right: a paper page read by jumping between title, abstract, figures and conclusion, with large parts never read."></svg>
+    <div class="claims">
+      <p data-step="1"><b>A story is read in order.</b> Page one to the end, every word, no skipping.</p>
+      <p data-step="2"><b>A paper is a reference document.</b> Jump straight to what you need: the abstract, the figures, the conclusion.</p>
+      <p data-step="3"><b>You don't have to read all of it.</b> Some sections you may never read. That's normal.</p>
+    </div>
+  </section>
+
+  <!-- Slide 5: the three passes at a glance -->
+  <section class="slide" data-slide="passes">
+    <div class="hd">
+      <div class="h-eyebrow">A way to read: three passes</div>
+      <h2 class="h-title">Read it three times. Go deeper <i>only if it earns it.</i></h2>
+    </div>
+    <div class="scale" aria-hidden="true">
+      <span style="left:0">0</span><span style="left:20%">1 h</span><span style="left:40%">2 h</span><span style="left:60%">3 h</span><span style="left:80%">4 h</span><span style="left:100%">5 h</span>
+    </div>
+    <div class="passes">
+      <div class="prow" data-step="1">
+        <div class="pn">Pass 1<small>Bird's-eye view</small></div>
+        <div class="track"><div class="bar" style="width:1.67%"></div><div class="bar range" style="left:1.67%;width:1.67%"></div><span class="t" style="left:3.4%">5–10 min</span></div>
+        <div class="goal"><span><b>Goal:</b> know what kind of paper it is and what it claims.</span><span class="exit">Not for you? Stop here.</span></div>
+      </div>
+      <div class="prow" data-step="2">
+        <div class="pn">Pass 2<small>Grasp the content</small></div>
+        <div class="track"><div class="bar range" style="width:20%"></div><span class="t" style="left:20%">up to 1 hour</span></div>
+        <div class="goal"><span><b>Goal:</b> explain the main point and its evidence to someone else.</span><span class="exit">Enough for most papers.</span></div>
+      </div>
+      <div class="prow" data-step="3">
+        <div class="pn">Pass 3<small>Rebuild it</small></div>
+        <div class="track"><div class="bar" style="width:20%"></div><div class="bar range" style="left:20%;width:80%"></div><span class="t" style="left:20%">~1 h with experience · 4–5 h at first</span></div>
+        <div class="goal"><span><b>Goal:</b> re-create the work and find its weak spots.</span><span class="exit">For papers you review or build on.</span></div>
+      </div>
+    </div>
+    <div class="credit">Method from S. Keshav, <i>How to Read a Paper</i>, ACM SIGCOMM CCR, 2007</div>
+  </section>
+
+  <!-- Slide 6: pass 1 -->
+  <section class="slide" data-slide="pass1">
+    <div class="hd">
+      <div class="h-eyebrow">Pass 1 · 5–10 minutes</div>
+      <h2 class="h-title">The bird's-eye view</h2>
+    </div>
+    <svg class="page" data-pass="1" viewBox="-130 -10 720 680" aria-label="Sketch of a paper page marked up for the first pass"></svg>
+    <ol class="steps">
+      <li data-step="1"><span><b>Read the title, abstract and introduction</b> carefully.</span></li>
+      <li data-step="2"><span><b>Read only the section headings.</b><span class="sub">Skip everything under them.</span></span></li>
+      <li data-step="3"><span><b>Read the conclusion.</b></span></li>
+      <li data-step="4"><span><b>Glance over the references.</b><span class="sub">Tick the ones you already know. This is how you find where the paper sits in the tangle.</span></span></li>
+      <li data-step="5"><span><b>Answer the five Cs.</b>
+        <dl class="cs">
+          <dt>Category</dt><dd>What type of paper is this?</dd>
+          <dt>Context</dt><dd>Which papers and theories does it build on?</dd>
+          <dt>Correctness</dt><dd>Do the assumptions look valid?</dd>
+          <dt>Contributions</dt><dd>What does it claim is new?</dd>
+          <dt>Clarity</dt><dd>Is it well written?</dd>
+        </dl></span></li>
+    </ol>
+  </section>
+
+  <!-- Slide 7: pass 2 -->
+  <section class="slide" data-slide="pass2">
+    <div class="hd">
+      <div class="h-eyebrow">Pass 2 · up to an hour</div>
+      <h2 class="h-title">Grasp the content</h2>
+    </div>
+    <svg class="page" data-pass="2" viewBox="-130 -10 720 680" aria-label="Sketch of a paper page marked up for the second pass"></svg>
+    <ol class="steps">
+      <li data-step="1"><span><b>Read the whole thing with care.</b><span class="sub">Skip proofs and long derivations for now.</span></span></li>
+      <li data-step="2"><span><b>Study every figure and table.</b><span class="sub">Are the axes labeled? Are there error bars? Is the difference real or noise?</span></span></li>
+      <li data-step="3"><span><b>Mark the references you haven't read.</b><span class="sub">They are your reading list for background.</span></span></li>
+      <li data-step="4"><span><b>Still lost?</b> That's normal.<span class="sub">Put it aside, read some background, or go on to pass 3.</span></span></li>
+    </ol>
+    <div class="outcome" data-step="5"><span class="k">You're done when</span>you can <b>explain the main point and the evidence for it</b> to a friend.</div>
+  </section>
+
+  <!-- Slide 8: pass 3 -->
+  <section class="slide" data-slide="pass3">
+    <div class="hd">
+      <div class="h-eyebrow">Pass 3 · 1 to 5 hours</div>
+      <h2 class="h-title">Rebuild it in your head</h2>
+    </div>
+    <svg class="page" data-pass="3" viewBox="-130 -10 720 680" aria-label="Sketch of a paper page covered in margin notes for the third pass"></svg>
+    <ol class="steps">
+      <li data-step="1"><span><b>Re-create the work yourself.</b><span class="sub">Start from the same assumptions. How would you have done it?</span></span></li>
+      <li data-step="2"><span><b>Compare your version with theirs.</b><span class="sub">The differences show you the new ideas, and the hidden flaws.</span></span></li>
+      <li data-step="3"><span><b>Question every assumption.</b><span class="sub">Including the ones they never state.</span></span></li>
+      <li data-step="4"><span><b>Note what's missing.</b><span class="sub">Missing citations, weak methods, ideas for your own future work.</span></span></li>
+    </ol>
+    <div class="outcome" data-step="5"><span class="k">You're done when</span>you can <b>rebuild the paper's structure from memory</b> and name its strongest and weakest points.</div>
+  </section>
+
+</div>
+
+<div id="counter"></div>
+<div id="hint">Space play · → next step · ← back · C clear · H hindsight · F fullscreen</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+// Each slide registers an optional controller: { enter(), step() -> true if it consumed the step, back(), key(e) }
+const controllers = {};
+
+// The tangle both slides draw. Seeded so it is identical every time; change the seed for a different tangle.
+function makeTangle() {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // The path we tell later
+  const N = [];
+  const PATH_X = [110, 270, 430, 560, 720, 880, 1040, 1200, 1350, 1480];
+  let py = 520;
+  PATH_X.forEach((x, i) => {
+    py = Math.min(790, Math.max(230, py + (rnd() - .5) * 260));
+    N.push({ x: x + (rnd() - .5) * 30, y: i === PATH_X.length - 1 ? 520 : py, path: 1, pi: i });
+  });
+  // Everything else
+  const TOTAL = 95;
+  let tries = 0;
+  while (N.length < TOTAL && tries++ < 20000) {
+    const x = 90 + rnd() * 1400, y = 215 + rnd() * 600;
+    if (N.every(n => Math.hypot(n.x - x, n.y - y) > 44)) N.push({ x, y });
+  }
+  N.sort((a, b) => a.x - b.x);
+  N.forEach((n, i) => n.i = i);
+
+  // Each paper builds on 1-3 earlier ones, mostly nearby, sometimes far back
+  const E = [];
+  const has = (a, b) => E.some(e => e.a === a && e.b === b);
+  const pathNodes = N.filter(n => n.path).sort((a, b) => a.pi - b.pi);
+  pathNodes.slice(1).forEach((n, k) => E.push({ a: pathNodes[k], b: n, path: 1 }));
+  N.forEach(n => {
+    const earlier = N.filter(m => m.x < n.x - 25);
+    if (!earlier.length) return;
+    const k = n.path ? (rnd() < .6 ? 1 : 0) : 1 + Math.floor(rnd() * (rnd() < .3 ? 3 : 2));
+    for (let j = 0; j < k; j++) {
+      const near = rnd() < .8;
+      const pool = near ? earlier.filter(m => n.x - m.x < 260 && Math.abs(m.y - n.y) < 300) : earlier;
+      const src = (pool.length ? pool : earlier)[Math.floor(rnd() * (pool.length || earlier.length))];
+      if (!has(src, n)) E.push({ a: src, b: n });
+    }
+  });
+  const cited = new Set(E.map(e => e.a));
+  N.forEach(n => { if (!n.path && !cited.has(n) && n.x < 1380 && rnd() < .45) n.stall = 1; });
+  N.forEach(n => n.r = n.path ? 8 : 3.5 + Math.min(4, E.filter(e => e.a === n).length * 1.2));
+  pathNodes[pathNodes.length - 1].r = 12;
+
+  return { N, E, pathNodes };
+}
+const curve = (a, b) => { const dx = (b.x - a.x) * .5; return `M${a.x},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x},${b.y}`; };
+function drawAxis(svg) {
+  const ax = el("g", { class: "axis" }, svg);
+  el("line", { x1: 80, x2: 1520, y1: 860, y2: 860 }, ax);
+  el("path", { d: "M1508,853 L1522,860 L1508,867" }, ax);
+  el("text", { x: 1520, y: 886, "text-anchor": "end" }, ax).textContent = "time";
+}
+
+/* ---------- Slide 1: the tangle ---------- */
+controllers.tangle = (() => {
+  const svg = document.querySelector('[data-slide="tangle"] svg');
+  el("text", { x: 80, y: 78, class: "eyebrow" }, svg).textContent = "Every dot is a paper · every line: built on";
+  el("text", { x: 76, y: 142, class: "title" }, svg).innerHTML = 'Science is a tangle. The line is drawn <tspan class="it">afterward.</tspan>';
+  const mode = el("text", { x: 1520, y: 78, class: "mode", "text-anchor": "end" }, svg);
+
+  drawAxis(svg);
+
+  const { N, E, pathNodes } = makeTangle();
+
+  const hlLayer = el("g", {}, svg), edgeLayer = el("g", {}, svg), nodeLayer = el("g", {}, svg);
+
+  const items = N.map(() => []);
+  E.forEach(e => {
+    const d = curve(e.a, e.b);
+    if (e.path) el("path", { d, class: "hl", pathLength: 1 }, hlLayer);
+    items[e.b.i].push(el("path", { d, class: "edge" + (e.path ? " path" : ""), pathLength: 1 }, edgeLayer));
+  });
+  N.forEach(n => {
+    const g = el("g", { class: "node" + (n.path ? " path" : "") }, nodeLayer);
+    el("circle", { cx: n.x, cy: n.y, r: n.stall ? 6 : n.r }, g);
+    if (n.stall) {
+      el("line", { x1: n.x - 3, y1: n.y - 3, x2: n.x + 3, y2: n.y + 3, class: "stall" }, g);
+      el("line", { x1: n.x + 3, y1: n.y - 3, x2: n.x - 3, y2: n.y + 3, class: "stall" }, g);
+    } else el("circle", { cx: n.x, cy: n.y, r: n.r * .45, class: "dot" }, g);
+    items[n.i].push(g);
+  });
+
+  const lg = el("g", { class: "legend", transform: "translate(84,838)" }, svg);
+  el("rect", { x: 0, y: -9, width: 34, height: 18, fill: "var(--highlighter)", opacity: .75 }, lg);
+  el("line", { x1: 0, x2: 34, y1: 0, y2: 0, stroke: "var(--cobalt)", "stroke-width": 3 }, lg);
+  el("text", { x: 46, y: 5 }, lg).textContent = "the story we tell later";
+  el("circle", { cx: 268, cy: 0, r: 6, fill: "var(--paper)", stroke: "var(--ink)", "stroke-width": 2 }, lg);
+  el("line", { x1: 265, y1: -3, x2: 271, y2: 3, stroke: "var(--ink)", "stroke-width": 2 }, lg);
+  el("line", { x1: 271, y1: -3, x2: 265, y2: 3, stroke: "var(--ink)", "stroke-width": 2 }, lg);
+  el("text", { x: 282, y: 5 }, lg).textContent = "dead end";
+
+  let shown = 0, hind = false, timer = null;
+  const STEP = 260;
+  const done = () => shown >= items.length && hind;
+  function render() {
+    items.forEach((grp, i) => grp.forEach(e => e.classList.toggle("hidden", i >= shown)));
+    svg.classList.toggle("hindsight", hind);
+    mode.textContent = hind ? "Looking back" : shown === 0 ? "" : "As it happened";
+  }
+  function stop() { clearInterval(timer); timer = null; }
+  function clear() { stop(); shown = 0; hind = false; render(); }
+  function advance() {
+    if (shown < items.length) { shown++; hind = false; }
+    else if (!hind) { hind = true; stop(); }
+    render();
+  }
+  function run() { stop(); timer = setInterval(() => { advance(); if (hind) stop(); }, STEP); }
+  function play() { if (done() || shown === 0) { clear(); setTimeout(run, 300); } else run(); }
+
+  render();
+  return {
+    enter: clear,
+    leave: stop,
+    // → first plays the whole build, then reveals hindsight, then lets the deck move on
+    step() {
+      if (done()) return false;
+      if (timer) { stop(); shown = items.length; hind = false; render(); return true; }
+      if (shown < items.length) { play(); return true; }
+      advance(); return true;
+    },
+    back() { if (shown === 0) return false; clear(); return true; },
+    key(e) {
+      const k = e.key.toLowerCase();
+      if (e.key === " ") { timer ? stop() : play(); return true; }
+      if (k === "c") { clear(); return true; }
+      if (k === "h") { stop(); if (shown < items.length) shown = items.length; hind = !hind; render(); return true; }
+      if (k === "n") { stop(); advance(); return true; }
+      return false;
+    },
+  };
+})();
+
+/* ---------- Slide 2: someone starts with one paper in the middle ---------- */
+controllers.landing = (() => {
+  const svg = document.querySelector('[data-slide="landing"] svg');
+  const { N, E } = makeTangle();
+  // The paper you start with: near the middle, off the famous path, with work both before and after it
+  const pick = N.filter(n => !n.path && !n.stall && E.some(e => e.b === n) && E.some(e => e.a === n))
+    .sort((a, b) => Math.hypot(a.x - 800, a.y - 530) - Math.hypot(b.x - 800, b.y - 530))[0];
+
+  drawAxis(svg);
+  const edgeLayer = el("g", {}, svg), nodeLayer = el("g", {}, svg);
+  E.forEach(e => el("path", { d: curve(e.a, e.b), class: "edge" }, edgeLayer));
+  N.forEach(n => {
+    if (n === pick) return;
+    const g = el("g", { class: "node" }, nodeLayer);
+    el("circle", { cx: n.x, cy: n.y, r: n.stall ? 6 : n.r }, g);
+    if (n.stall) {
+      el("line", { x1: n.x - 3, y1: n.y - 3, x2: n.x + 3, y2: n.y + 3, class: "stall" }, g);
+      el("line", { x1: n.x + 3, y1: n.y - 3, x2: n.x - 3, y2: n.y + 3, class: "stall" }, g);
+    } else el("circle", { cx: n.x, cy: n.y, r: n.r * .45, class: "dot" }, g);
+  });
+
+  // Darkness with a soft hole around the chosen paper
+  const defs = el("defs", {}, svg);
+  const rg = el("radialGradient", { id: "hole" }, defs);
+  el("stop", { offset: "0%", "stop-color": "#000" }, rg);
+  el("stop", { offset: "55%", "stop-color": "#000" }, rg);
+  el("stop", { offset: "100%", "stop-color": "#fff" }, rg);
+  const mask = el("mask", { id: "spot", maskUnits: "userSpaceOnUse", x: 0, y: 0, width: 1600, height: 900 }, defs);
+  el("rect", { x: 0, y: 0, width: 1600, height: 900, fill: "#fff" }, mask);
+  el("circle", { cx: pick.x, cy: pick.y, r: 70, fill: "url(#hole)" }, mask);
+  el("rect", { x: 0, y: 0, width: 1600, height: 900, class: "dark", mask: "url(#spot)" }, svg);
+
+  // The one lit paper
+  const lit = el("g", { class: "lit" }, svg);
+  el("circle", { cx: pick.x, cy: pick.y, r: 30, class: "ring" }, lit);
+  el("circle", { cx: pick.x, cy: pick.y, r: 13, class: "body" }, lit);
+  el("circle", { cx: pick.x, cy: pick.y, r: 5.5, class: "core" }, lit);
+
+  el("text", { x: 80, y: 78, class: "eyebrow" }, svg).textContent = "Where most readers begin";
+  el("text", { x: 76, y: 142, class: "title" }, svg).innerHTML = 'You start with <tspan class="it">one</tspan> paper, somewhere in the middle.';
+
+  let on = false;
+  const render = () => svg.classList.toggle("spot", on);
+  return {
+    enter() { on = false; render(); },
+    step() { if (on) return false; on = true; render(); return true; },
+    back() { if (!on) return false; on = false; render(); return true; },
+  };
+})();
+
+/* ---------- Pass slides: a sketched paper page, marked up step by step ---------- */
+// Page regions in page units (sheet is 460 x 650)
+const R = {
+  title: [36, 30, 388, 40], abstract: [52, 96, 356, 76], intro: [36, 182, 188, 108],
+  heads: [[40, 188, 70], [40, 300, 92], [240, 188, 84], [240, 444, 96], [240, 514, 74]],
+  bodyL: [36, 310, 188, 162], bodyR: [236, 198, 188, 236], math: [52, 384, 158, 42],
+  figL: [36, 482, 188, 112], figR: [236, 268, 188, 104], concl: [236, 456, 188, 46], refs: [236, 526, 188, 76],
+};
+function drawPage(svg) {
+  el("rect", { x: 0, y: 0, width: 460, height: 650, class: "sheet" }, svg);
+  const lines = (x, y0, w, n, gap = 11, cls = "pl", ragged = true) => {
+    for (let i = 0; i < n; i++) {
+      const ww = ragged && i === n - 1 ? w * .55 : w - (i * 37 % 3) * 6;
+      el("line", { x1: x, x2: x + ww, y1: y0 + i * gap, y2: y0 + i * gap, class: cls }, svg);
+    }
+  };
+  el("line", { x1: 40, x2: 420, y1: 42, y2: 42, class: "pl heavy" }, svg);
+  el("line", { x1: 40, x2: 300, y1: 60, y2: 60, class: "pl heavy" }, svg);
+  el("line", { x1: 40, x2: 260, y1: 80, y2: 80, class: "pl mid" }, svg);
+  lines(60, 104, 340, 6);
+  R.heads.forEach(([x, y, w]) => el("line", { x1: x + 2, x2: x + w, y1: y, y2: y, class: "pl head" }, svg));
+  lines(40, 204, 180, 8);                       // intro
+  lines(40, 316, 180, 6);                       // body left
+  [392, 404, 416].forEach((y, i) => el("line", { x1: 70 + i * 8, x2: 190 - i * 14, y1: y, y2: y, class: "pl math" }, svg));
+  lines(40, 434, 180, 4);
+  el("rect", { x: 40, y: 486, width: 180, height: 104, class: "fig" }, svg);   // plot
+  el("path", { d: "M56,574 L56,500 M56,574 L206,574", class: "figmark" }, svg);
+  el("path", { d: "M64,560 C100,550 120,520 150,526 S190,508 200,504", class: "figmark" }, svg);
+  lines(240, 204, 180, 6);                      // body right
+  el("rect", { x: 240, y: 272, width: 180, height: 96, class: "fig" }, svg);   // bar chart
+  [0, 1, 2, 3, 4].forEach(i => el("rect", { x: 258 + i * 32, y: 350 - [40, 62, 30, 70, 50][i], width: 18, height: [40, 62, 30, 70, 50][i], fill: "#C9D2DB" }, svg));
+  lines(240, 384, 180, 5);
+  lines(240, 462, 180, 4);                      // conclusion
+  lines(250, 532, 170, 7, 10);                  // references
+  el("line", { x1: 220, x2: 240, y1: 630, y2: 630, class: "pl" }, svg);
+}
+const rect = ([x, y, w, h], cls, step, parent) => el("rect", { x, y, width: w, height: h, class: cls, ...(step ? { "data-step": step } : {}) }, parent);
+
+// What each pass marks on the page, keyed to the step that reveals it
+const MARKS = {
+  1(svg) {
+    const g1 = el("g", { "data-step": 1 }, svg);
+    rect(R.title, "mk-hl", null, g1); rect(R.abstract, "mk-hl", null, g1); rect(R.intro, "mk-hl", null, g1);
+    const g2 = el("g", { "data-step": 2 }, svg);
+    [R.bodyL, R.bodyR, R.math, R.figL, R.figR].forEach(r => rect(r, "mk-fade", null, g2));
+    R.heads.forEach(([x, y, w]) => el("rect", { x: x - 2, y: y - 9, width: w + 6, height: 18, class: "mk-hl" }, g2));
+    rect(R.concl, "mk-hl", 3, svg);
+    const g4 = el("g", { "data-step": 4 }, svg);
+    [0, 2, 3, 5].forEach(i => el("path", { d: `M432,${529 + i * 10} l4,4 l8,-9`, class: "mk-pen" }, g4));
+    const g5 = el("g", { "data-step": 5 }, svg);
+    el("text", { x: -118, y: 60, class: "mk-note" }, g5).textContent = "category?";
+    el("text", { x: -118, y: 140, class: "mk-note" }, g5).textContent = "claims:";
+    el("text", { x: 470, y: 230, class: "mk-note" }, g5).textContent = "context ✓";
+  },
+  2(svg) {
+    const g1 = el("g", { "data-step": 1 }, svg);
+    [R.title, R.abstract, R.intro, R.bodyL, R.bodyR, R.concl].forEach(r => rect(r, "mk-hl", null, g1));
+    rect(R.math, "mk-fade", null, g1);
+    el("line", { x1: 60, x2: 202, y1: 405, y2: 405, class: "mk-strike" }, g1);
+    el("text", { x: -118, y: 412, class: "mk-note" }, g1).textContent = "proof: later";
+    const g2 = el("g", { "data-step": 2 }, svg);
+    el("ellipse", { cx: 130, cy: 538, rx: 112, ry: 66, class: "mk-pen" }, g2);
+    el("ellipse", { cx: 330, cy: 320, rx: 110, ry: 62, class: "mk-pen" }, g2);
+    el("text", { x: -118, y: 520, class: "mk-note" }, g2).textContent = "axes?";
+    el("text", { x: -118, y: 548, class: "mk-note" }, g2).textContent = "error bars?";
+    el("text", { x: 452, y: 290, class: "mk-note" }, g2).textContent = "real or";
+    el("text", { x: 452, y: 316, class: "mk-note" }, g2).textContent = "noise?";
+    const g3 = el("g", { "data-step": 3 }, svg);
+    [1, 4, 6].forEach(i => el("text", { x: 430, y: 537 + i * 10, class: "mk-note", style: "font-size:18px" }, g3).textContent = "★ to read");
+    const g4 = el("g", { "data-step": 4 }, svg);
+    el("text", { x: 452, y: 420, class: "mk-note" }, g4).textContent = "??? come";
+    el("text", { x: 452, y: 446, class: "mk-note" }, g4).textContent = "back to this";
+  },
+  3(svg) {
+    const g1 = el("g", { "data-step": 1 }, svg);
+    [R.title, R.abstract, R.intro, R.bodyL, R.bodyR, R.math, R.figL, R.figR, R.concl, R.refs].forEach(r => rect(r, "mk-hl", null, g1));
+    el("text", { x: -118, y: 330, class: "mk-note" }, g1).textContent = "I'd try X";
+    el("text", { x: -118, y: 356, class: "mk-note" }, g1).textContent = "first";
+    const g2 = el("g", { "data-step": 2 }, svg);
+    el("path", { d: "M-40,364 C-10,380 10,392 44,396", class: "mk-pen" }, g2);
+    el("text", { x: -118, y: 470, class: "mk-note" }, g2).textContent = "clever trick!";
+    el("path", { d: "M-30,476 C0,490 20,470 36,470", class: "mk-pen" }, g2);
+    const g3 = el("g", { "data-step": 3 }, svg);
+    el("text", { x: 452, y: 216, class: "mk-note" }, g3).textContent = "assumes";
+    el("text", { x: 452, y: 242, class: "mk-note" }, g3).textContent = "linear. why?";
+    el("path", { d: "M450,228 C440,226 432,214 424,212", class: "mk-pen" }, g3);
+    el("text", { x: 452, y: 400, class: "mk-note" }, g3).textContent = "only 3 runs?";
+    const g4 = el("g", { "data-step": 4 }, svg);
+    el("text", { x: 452, y: 560, class: "mk-note" }, g4).textContent = "missing:";
+    el("text", { x: 452, y: 586, class: "mk-note" }, g4).textContent = "a key ref";
+    el("text", { x: -125, y: 668, class: "mk-note" }, g4).textContent = "→ my next idea";
+  },
+};
+document.querySelectorAll("svg.page").forEach(svg => { drawPage(svg); MARKS[svg.dataset.pass](svg); });
+
+drawPage(document.querySelector("svg.mini"));
+
+/* Story vs paper */
+(() => {
+  const svg = document.querySelector("svg.duo");
+  const defs = el("defs", {}, svg);
+  const m = el("marker", { id: "arrowhead", viewBox: "0 0 10 10", refX: 7, refY: 5, markerWidth: 5, markerHeight: 5, orient: "auto-start-reverse" }, defs);
+  el("path", { d: "M0,0 L10,5 L0,10 z", fill: "var(--cobalt)" }, m);
+
+  // Left: a story page, read top to bottom
+  const st = el("g", { "data-step": 1 }, svg);
+  el("text", { x: 20, y: 34, class: "cap" }, st).textContent = "A story";
+  const sp = el("g", { transform: "translate(20,60) scale(.72)" }, st);
+  el("rect", { x: 0, y: 0, width: 460, height: 650, class: "sheet" }, sp);
+  el("line", { x1: 150, x2: 310, y1: 50, y2: 50, class: "pl head" }, sp);
+  for (let i = 0; i < 40; i++) el("line", { x1: 44 + (i % 9 === 0 ? 20 : 0), x2: i % 9 === 8 ? 250 : 416 - (i * 37 % 3) * 8, y1: 90 + i * 13, y2: 90 + i * 13, class: "pl" }, sp);
+  el("path", { d: "M372,80 L372,520", class: "hop", "marker-end": "url(#arrowhead)" }, st);
+  el("text", { x: 20, y: 568, class: "sub" }, st).textContent = "Front to back, every word";
+
+  // Right: a paper page, read by jumping
+  const pg = el("g", {}, svg);
+  el("text", { x: 470, y: 34, class: "cap it" }, pg).textContent = "A paper";
+  const pp = el("g", { transform: "translate(470,60) scale(.72)" }, pg);
+  drawPage(pp);
+  const fade = el("g", { "data-step": 3 }, pp);
+  [R.intro, R.bodyL, R.bodyR, R.math].forEach(r => rect(r, "mk-fade", null, fade));
+  [[60, 430, "maybe never"], [256, 250, "skim"], [256, 440, "skip"]].forEach(([x, y, t]) => el("text", { x, y, class: "mk-note", style: "font-size:36px" }, fade).textContent = t);
+
+  // Reading order: title, abstract, figures, conclusion, then back to the intro if needed
+  const P = [[230, 48], [230, 134], [330, 320], [130, 538], [330, 480], [130, 236]];
+  const hops = el("g", { "data-step": 2 }, pp);
+  P.slice(1).forEach(([x, y], i) => {
+    const [x0, y0] = P[i], mx = (x0 + x) / 2 + (i % 2 ? -60 : 60), my = (y0 + y) / 2;
+    // stop short of the dot so the arrowhead shows
+    const dx = x - mx, dy = y - my, d = Math.hypot(dx, dy), ex = x - dx / d * 22, ey = y - dy / d * 22;
+    el("path", { d: `M${x0},${y0} Q${mx},${my} ${ex},${ey}`, class: "hop", "marker-end": "url(#arrowhead)", style: "stroke-width:4.4" }, hops);
+  });
+  P.forEach(([x, y], i) => {
+    el("circle", { cx: x, cy: y, r: 15, class: "hopdot" }, hops);
+    el("text", { x, y: y + 5, "text-anchor": "middle", class: "hopn", style: "font-size:17px" }, hops).textContent = i + 1;
+  });
+  el("text", { x: 470, y: 568, class: "sub", "data-step": 2 }, svg).textContent = "Jump around, skip a lot";
+})();
+
+// Generic builder for slides without their own controller: reveals [data-step] elements in order
+function stepper(slide) {
+  const els = [...slide.querySelectorAll("[data-step]")];
+  const max = Math.max(0, ...els.map(e => +e.dataset.step).filter(Number.isFinite));
+  let k = 0;
+  const render = () => els.forEach(e => e.classList.toggle("pending", +e.dataset.step > k));
+  return {
+    enter(dir) { k = dir < 0 ? max : 0; render(); },
+    step() { if (k >= max) return false; k++; render(); return true; },
+    back() { if (k === 0) return false; k--; render(); return true; },
+  };
+}
+document.querySelectorAll(".slide").forEach(sl => { if (!controllers[sl.dataset.slide]) controllers[sl.dataset.slide] = stepper(sl); });
+
+/* ---------- Deck navigation ---------- */
+const slides = [...document.querySelectorAll(".slide")];
+let cur = 0;
+const counter = document.getElementById("counter");
+const ctl = i => controllers[slides[i].dataset.slide];
+function go(i) {
+  if (i < 0 || i >= slides.length) return;
+  const dir = i < cur ? -1 : 1;
+  ctl(cur)?.leave?.();
+  slides[cur].classList.remove("current");
+  cur = i;
+  slides[cur].classList.add("current");
+  ctl(cur)?.enter?.(dir);
+  counter.textContent = `${cur + 1} / ${slides.length}`;
+  try { history.replaceState(null, "", "#" + (cur + 1)); } catch {}
+}
+addEventListener("keydown", e => {
+  const c = ctl(cur);
+  if (c?.key?.(e)) { e.preventDefault(); return; }
+  if (["ArrowRight", "PageDown", "Enter"].includes(e.key)) { e.preventDefault(); if (!c?.step?.()) go(cur + 1); }
+  else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); if (!c?.back?.()) go(cur - 1); }
+  else if (e.key.toLowerCase() === "f") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
+});
+addEventListener("click", e => { if (e.button === 0) dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" })); });
+
+const hint = document.getElementById("hint");
+let hintT;
+const showHint = () => { hint.classList.remove("gone"); clearTimeout(hintT); hintT = setTimeout(() => hint.classList.add("gone"), 3000); };
+addEventListener("mousemove", showHint);
+showHint();
+
+go(Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1)));
+</script>
+</body>
+</html>

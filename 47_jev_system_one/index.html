@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jev, the Fast Thinker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Caveat:wght@600&display=swap">
+<style>
+/* Deck: full-window 16:9 slides on lab graph paper, letterboxed. Add slides as <section class="slide"> inside #deck.
+   Sizing: 1cqw = 1% of slide width. Full-slide SVGs use viewBox 0 0 1600 900, so 1cqw = 16 SVG units. */
+:root {
+  --paper: #E8EDF1;
+  --grid: #D2DBE3;
+  --grid-major: #BFCBD6;
+  --ink: #18273A;
+  --pencil: #7A8796;
+  --highlighter: #F4DE3A;
+  --cobalt: #1F4FBF;
+  --frame: #CBD4DC;
+  --night: #0E1724;
+  --sheet: #FBFCFD;
+  --line: #B9C3CD;
+  --display: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--frame); color: var(--ink); overflow: hidden; }
+
+#deck { position: fixed; inset: 0; display: grid; place-items: center; }
+.slide {
+  position: absolute;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 5% 8.889%, 5% 8.889%, 1% 1.778%, 1% 1.778%;
+  overflow: hidden;
+  visibility: hidden;
+}
+.slide.current { visibility: visible; }
+.slide > svg.full { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+/* Header: eyebrow + title, same place on every slide */
+.hd { position: absolute; left: 5cqw; top: 3.4cqw; right: 5cqw; display: grid; gap: .5cqw; }
+.h-eyebrow { font: 500 .95cqw var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--pencil); }
+.h-title { margin: 0; font: 400 3.6cqw/1.05 var(--display); letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
+.h-title i { font-style: italic; }
+.credit { position: absolute; left: 5cqw; bottom: 2.2cqw; font: 400 .8cqw var(--mono); color: var(--pencil); }
+
+/* Cover slide */
+.cover { position: absolute; left: 5cqw; right: 5cqw; top: 50%; transform: translateY(-50%); display: grid; gap: 1.4cqw; }
+.cover .h-title { font-size: 6cqw; }
+.cover .lede { margin: 0; font: 400 1.6cqw/1.4 var(--body); color: var(--pencil); max-width: 48ch; }
+
+/* Builds: any element with data-step="n" appears on the nth → press */
+[data-step] { transition: opacity .5s, transform .5s; }
+.pending { opacity: 0 !important; transform: translateY(.4cqw); }
+svg .pending { transform: none; }
+
+/* Numbered steps (only for real sequences) */
+.steps { position: absolute; left: 47cqw; right: 5cqw; top: 13.2cqw; margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 1.5cqw; }
+.steps.solo { left: 5cqw; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 2.6cqw 1fr; gap: 1cqw; font: 400 1.35cqw/1.4 var(--body); color: var(--ink); max-width: 46ch; }
+.steps li::before { content: counter(s); font: 400 2cqw/1 var(--display); color: var(--cobalt); padding-top: .15cqw; }
+.steps b { font-weight: 600; }
+.steps .sub { display: block; color: var(--pencil); font-size: .88em; margin-top: .25cqw; }
+
+/* Unordered claims (bold lead + sentence) */
+.claims { position: absolute; left: 67cqw; right: 5cqw; top: 15cqw; display: grid; gap: 2.2cqw; }
+.claims.solo { left: 5cqw; right: 40cqw; }
+.claims p { margin: 0; font: 400 1.4cqw/1.45 var(--body); color: var(--ink); max-width: 34ch; }
+.claims b { font-weight: 600; display: block; font-size: 1.12em; margin-bottom: .2cqw; }
+
+/* Takeaway box at the bottom */
+.outcome { position: absolute; left: 47cqw; right: 5cqw; bottom: 3.6cqw; padding: 1.1cqw 1.4cqw; border-left: .35cqw solid var(--highlighter); background: color-mix(in srgb, var(--sheet) 85%, transparent); font: 400 1.3cqw/1.4 var(--body); }
+.outcome.wide { left: 5cqw; }
+.outcome b { font-weight: 600; }
+.outcome .k { display: block; font: 500 .85cqw var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--pencil); margin-bottom: .3cqw; }
+
+/* Handwritten margin notes and pen marks (inside SVGs) */
+.mk-hl { fill: var(--highlighter); opacity: .7; mix-blend-mode: multiply; }
+.mk-pen { fill: none; stroke: var(--cobalt); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.mk-note { font: 600 27px var(--hand); fill: var(--cobalt); }
+
+/* ---------- Jev deck ---------- */
+svg .lbl { font: 500 15px var(--mono); letter-spacing: .12em; text-transform: uppercase; fill: var(--pencil); }
+svg .bt { font: 400 23px var(--body); fill: var(--ink); }
+svg .bt.dim { fill: var(--pencil); }
+svg .mono { font: 500 18px var(--mono); fill: var(--ink); }
+svg .chip { font: 600 14px var(--mono); letter-spacing: .1em; fill: var(--cobalt); }
+svg .big { font: 400 60px var(--display); fill: var(--ink); }
+svg .disp { font: 400 36px var(--display); fill: var(--ink); }
+svg .disp.it { font-style: italic; }
+svg .note { font: 600 30px var(--hand); fill: var(--cobalt); }
+.box { fill: var(--sheet); stroke: var(--line); stroke-width: 1.5; }
+.jevblock { fill: var(--ink); }
+.jevname { font: 400 78px var(--display); font-style: italic; fill: var(--paper); }
+.jevsub { font: 500 15px var(--mono); letter-spacing: .08em; fill: #AFC0D2; }
+.arr { fill: none; stroke: var(--ink); stroke-width: 2; }
+.arr.c { stroke: var(--cobalt); stroke-width: 2.6; }
+.pbar { fill: var(--cobalt); }
+.pbar.bg { fill: var(--grid); }
+.hlrect { fill: var(--highlighter); opacity: .7; mix-blend-mode: multiply; }
+
+/* Transformer drawing */
+.blk { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; }
+.sub-blk { fill: #EEF2F5; stroke: var(--line); stroke-width: 1.2; }
+.tok { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.5; }
+.tok.next { fill: var(--highlighter); }
+.tokt { font: 500 18px var(--mono); fill: var(--ink); text-anchor: middle; }
+.half { transition: transform 1.1s cubic-bezier(.6,.05,.3,1); }
+.half.on.enc { transform: translateX(-150px); }
+.half.on.dec { transform: translateX(150px); }
+.xattn { transition: opacity .6s; }
+.xattn.on { opacity: 0; }
+.ttl { transition: opacity .5s; }
+.ttl.on { opacity: 0; }
+.fam { font: 400 54px var(--display); fill: var(--cobalt); text-anchor: middle; }
+.famsub { font: 500 15px var(--mono); letter-spacing: .1em; text-transform: uppercase; fill: var(--pencil); text-anchor: middle; }
+
+/* Chart */
+.gridl { stroke: var(--grid-major); stroke-width: 1; }
+.axl { font: 400 15px var(--mono); fill: var(--pencil); font-variant-numeric: tabular-nums; }
+.ser { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.ser.dec { stroke: var(--cobalt); }
+.ser.enc { stroke: var(--pencil); stroke-dasharray: 2 7; }
+.pt.dec { fill: var(--cobalt); }
+.pt.enc { fill: var(--paper); stroke: var(--pencil); stroke-width: 2.5; }
+.pt.root { fill: var(--ink); }
+.ptl { font: 600 16px var(--body); fill: var(--ink); }
+.ptl.enc { fill: var(--pencil); }
+.ptv { font: 400 13px var(--mono); fill: var(--pencil); }
+
+/* Use-case cards */
+.cards { position: absolute; left: 5cqw; right: 5cqw; top: 13cqw; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6cqw; }
+.card { background: var(--sheet); border: 1px solid var(--grid-major); padding: 1.4cqw 1.5cqw 1.5cqw; display: grid; gap: .5cqw; align-content: start; }
+.card .ck { font: 500 .85cqw var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--cobalt); }
+.card b { font: 400 2cqw/1.1 var(--display); color: var(--ink); }
+.card p { margin: 0; font: 400 1.2cqw/1.45 var(--body); color: var(--ink); }
+
+/* Race */
+.race { position: absolute; left: 5cqw; right: 5cqw; top: 13cqw; display: grid; grid-template-columns: 1fr 1fr; gap: 2.5cqw; }
+.lane { background: var(--sheet); border: 1px solid var(--grid-major); padding: 1.5cqw 1.8cqw; display: grid; gap: 1.2cqw; align-content: start; min-height: 21cqw; }
+.lane.jev { border-color: var(--ink); box-shadow: inset .35cqw 0 0 var(--highlighter); }
+.lk { font: 500 .95cqw var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--pencil); }
+.typed { margin: 0; min-height: 8cqw; font: 500 1.5cqw/1.5 var(--mono); color: var(--ink); white-space: pre-wrap; }
+.typed::after { content: "▍"; color: var(--cobalt); animation: blink 1s steps(1) infinite; }
+.typed.done::after { content: ""; }
+@keyframes blink { 50% { opacity: 0; } }
+.answers { display: grid; gap: .7cqw; min-height: 8cqw; }
+.answers div { display: grid; grid-template-columns: 9cqw 1fr auto; align-items: baseline; font: 500 1.5cqw var(--mono); }
+.answers span { color: var(--pencil); }
+.answers em { font-style: normal; color: var(--cobalt); font-variant-numeric: tabular-nums; }
+.stat { font: 400 1.3cqw var(--body); color: var(--pencil); }
+.stat b { font: 400 2.4cqw var(--display); color: var(--ink); }
+.fit { position: absolute; left: 5cqw; right: 5cqw; bottom: 5.2cqw; display: flex; flex-wrap: wrap; gap: 1cqw 4cqw; }
+.fit p { margin: 0; font: 400 1.35cqw var(--body); color: var(--ink); display: flex; gap: 1cqw; align-items: baseline; }
+.fit span { font: 600 .9cqw var(--mono); letter-spacing: .12em; text-transform: uppercase; padding: .25cqw .6cqw; }
+.fit .ok { background: var(--highlighter); color: var(--ink); }
+.fit .no { border: 1.5px solid var(--pencil); color: var(--pencil); }
+
+/* Two systems */
+[data-slide="systems"] .outcome { bottom: 5.4cqw; }
+.sys { position: absolute; left: 5cqw; right: 5cqw; top: 13cqw; display: grid; grid-template-columns: 1fr 1fr; gap: 2.5cqw; }
+.sysc { background: var(--sheet); border: 1px solid var(--grid-major); padding: 1.5cqw 1.8cqw 1.6cqw; display: grid; gap: .8cqw; align-content: start; }
+.sysc .ck { font: 500 .9cqw var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--pencil); }
+.sysc b { font: 400 3.2cqw/1 var(--display); color: var(--ink); }
+.sysc b i { font-style: italic; }
+.sysc p { margin: 0; font: 400 1.35cqw/1.45 var(--body); color: var(--ink); }
+.sysc .ex { font: 500 1.4cqw var(--mono); color: var(--cobalt); }
+.sysc .ai { margin-top: .4cqw; padding-top: .9cqw; border-top: 1px dashed var(--line); font: 400 1.35cqw var(--body); display: flex; gap: 1cqw; align-items: baseline; }
+.sysc .ai span { font: 600 .9cqw var(--mono); letter-spacing: .12em; text-transform: uppercase; padding: .25cqw .6cqw; border: 1.5px solid var(--pencil); color: var(--pencil); }
+.sysc.one .ai span { background: var(--highlighter); border-color: var(--highlighter); color: var(--ink); }
+.sysc.one.on { border-color: var(--ink); box-shadow: inset .35cqw 0 0 var(--highlighter); transition: box-shadow .5s; }
+
+/* Open-source table */
+.otab { position: absolute; left: 5cqw; width: 90cqw; top: 12.6cqw; border-collapse: collapse; font: 400 1.2cqw/1.3 var(--body); color: var(--ink); }
+.otab th { text-align: left; font: 500 .8cqw var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--pencil); padding: 0 1cqw .6cqw 0; border-bottom: 1.5px solid var(--ink); }
+.otab td { padding: .62cqw 1cqw .62cqw 0; border-bottom: 1px solid var(--grid-major); background: color-mix(in srgb, var(--sheet) 70%, transparent); }
+.otab td:first-child { padding-left: .8cqw; font: 400 1.5cqw var(--display); }
+.otab .who, .otab .sz { color: var(--pencil); }
+.otab .sz { font: 500 1.05cqw var(--mono); font-variant-numeric: tabular-nums; }
+.fam-tag { font: 600 .85cqw var(--mono); letter-spacing: .12em; padding: .2cqw .6cqw; }
+.fam-tag.bert { border: 1.5px solid var(--ink); color: var(--ink); }
+.fam-tag.gpt { background: var(--cobalt); color: var(--sheet); }
+.otab tr.us td { transition: background .5s; }
+.otab tr.us.on td { background: var(--highlighter); }
+
+/* Unsloth */
+.res { position: absolute; left: 50cqw; right: 5cqw; top: 13.2cqw; background: var(--sheet); border: 1px solid var(--grid-major); padding: 1.4cqw 1.6cqw 1.2cqw; }
+.res .k { font: 500 .85cqw var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--pencil); }
+.rrow { display: grid; grid-template-columns: 11cqw 1fr 4cqw 5cqw 5cqw; gap: 1cqw; align-items: center; padding: .55cqw 0; border-bottom: 1px solid var(--grid); font: 400 1.15cqw var(--body); }
+.rrow.hd2 { font: 500 .75cqw var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--pencil); border-bottom: 1.5px solid var(--ink); }
+.rrow .n { font: 500 1.05cqw var(--mono); color: var(--pencil); font-variant-numeric: tabular-nums; text-align: right; }
+.rrow .acc { font: 600 1.15cqw var(--mono); color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+.bar { position: relative; height: 1cqw; background: var(--grid); }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--cobalt); transition: width 1s cubic-bezier(.3,.6,.2,1); width: 0; }
+.bar s { position: absolute; left: 30%; width: 7%; top: -.3cqw; bottom: -.3cqw; background: var(--highlighter); opacity: .8; mix-blend-mode: multiply; }
+.res.on .bar i { width: var(--w); }
+.res .foot { margin-top: .8cqw; font: 400 .95cqw var(--body); color: var(--pencil); }
+.res .foot u { text-decoration: none; background: var(--highlighter); color: var(--ink); padding: 0 .3cqw; }
+[data-slide="opensource"] .outcome { bottom: 5.4cqw; }
+[data-slide="unsloth"] .outcome { left: 50cqw; bottom: 5.4cqw; }
+
+/* Why fast */
+.why3 { position: absolute; left: 5cqw; right: 5cqw; top: 37.5cqw; margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2cqw; }
+.why3 li { counter-increment: s; display: grid; grid-template-columns: 2.4cqw 1fr; gap: .8cqw; font: 400 1.2cqw/1.4 var(--body); padding-top: .8cqw; border-top: 1.5px solid var(--ink); }
+.why3 li::before { content: counter(s); font: 400 2cqw/1 var(--display); color: var(--cobalt); padding-top: .1cqw; }
+.why3 b { display: block; font: 400 1.75cqw/1.15 var(--display); margin-bottom: .3cqw; }
+.why3 .sub { color: var(--pencil); }
+.slot { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.5; transition: fill .5s; }
+.slot.on { fill: var(--highlighter); }
+.tick { stroke: var(--grid-major); stroke-width: 1; }
+.feed { stroke: var(--pencil); stroke-width: 1.4; }
+.ctxhl { fill: var(--highlighter); opacity: 0; mix-blend-mode: multiply; transition: opacity .6s; }
+.ctxhl.on { opacity: .45; }
+.json { font: 500 17px var(--mono); fill: var(--ink); }
+.json .k { fill: var(--cobalt); }
+.json .p { fill: var(--pencil); }
+
+/* Presenter hint: fades after a few seconds, returns on mouse move */
+#hint {
+  position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  font: 400 12px var(--mono); color: var(--ink); background: var(--paper); border: 1px solid var(--grid-major);
+  border-radius: 3px; padding: 6px 10px; white-space: nowrap; transition: opacity .6s; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis;
+}
+#hint.gone { opacity: 0; }
+#counter { position: fixed; right: 16px; top: calc(12px + env(safe-area-inset-top, 0px)); font: 400 12px var(--mono); color: var(--pencil); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-step] { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+  <!-- Slide 1: cover -->
+  <section class="slide" data-slide="cover">
+    <div class="cover">
+      <div class="h-eyebrow">TypeSafe AI · released September 15, 2026</div>
+      <h1 class="h-title">Jev, the <i>fast</i> thinker</h1>
+      <p class="lede" data-step="1">A model that doesn't write. It decides: one look at the input, and typed answers come back.</p>
+    </div>
+  </section>
+
+  <!-- Slide 2: System 1 and System 2 -->
+  <section class="slide" data-slide="systems">
+    <div class="hd">
+      <div class="h-eyebrow">Two ways of thinking</div>
+      <h2 class="h-title">You think <i>fast,</i> and you think slow</h2>
+    </div>
+    <div class="sys">
+      <div class="sysc one" data-step="1" data-on="3">
+        <span class="ck">System 1</span>
+        <b><i>Fast</i></b>
+        <p>Automatic, effortless, always on. You can't stop it.</p>
+        <p class="ex">2 + 2 = ?&nbsp;&nbsp;·&nbsp;&nbsp;an angry face</p>
+        <div class="ai" data-step="3"><span>In AI</span>Jev: one look, an answer</div>
+      </div>
+      <div class="sysc two" data-step="2">
+        <span class="ck">System 2</span>
+        <b>Slow</b>
+        <p>Deliberate, effortful, step by step. You have to pay attention.</p>
+        <p class="ex">17 × 24 = ?</p>
+        <div class="ai" data-step="3"><span>In AI</span>A chat LLM: writes its way to an answer</div>
+      </div>
+    </div>
+    <div class="outcome wide" data-step="4"><span class="k">The idea</span>Most decisions don't need System 2. <b>Jev is a System 1 for AI:</b> quick, cheap judgments, many times a second.</div>
+    <div class="credit">Daniel Kahneman, "Thinking, Fast and Slow", 2011</div>
+  </section>
+
+  <!-- Slide 3: what Jev is -->
+  <section class="slide" data-slide="what">
+    <div class="hd">
+      <div class="h-eyebrow">What Jev is</div>
+      <h2 class="h-title">Give it a state and questions. Get typed answers back.</h2>
+    </div>
+    <svg class="full" id="svg-what" viewBox="0 0 1600 900" aria-label="Diagram: a support ticket and three questions go into Jev, which returns a choice with probabilities, a score, and a yes-or-no probability in one pass."></svg>
+  </section>
+
+  <!-- Slide 4: use cases -->
+  <section class="slide" data-slide="uses">
+    <div class="hd">
+      <div class="h-eyebrow">Where it fits</div>
+      <h2 class="h-title">Lots of small decisions, fast and cheap</h2>
+    </div>
+    <div class="cards">
+      <div class="card" data-step="1"><span class="ck">Search</span><b>Rerank results</b><p>Score every result for relevance. In one legal search test, top-10 accuracy went from 38% to 62%.</p></div>
+      <div class="card" data-step="2"><span class="ck">Fact-checking</span><b>Verify citations</b><p>Does this source passage actually support the claim? Yes or no, with a confidence.</p></div>
+      <div class="card" data-step="3"><span class="ck">Coding agents</span><b>Judge tool calls</b><p>Should the agent be allowed to run this command, or should a human look first?</p></div>
+      <div class="card" data-step="4"><span class="ck">Security</span><b>Screen pages for injection</b><p>Flag web pages that try to give instructions to the AI reading them.</p></div>
+      <div class="card" data-step="5"><span class="ck">Routing</span><b>Pick the right model</b><p>How hard is this prompt? Send easy ones to a small model, hard ones to a big one.</p></div>
+      <div class="card" data-step="6"><span class="ck">Bulk labeling</span><b>Classify everything</b><p>500 documentation pages is about two million tokens: under ten cents at list price.</p></div>
+    </div>
+    <div class="credit">Examples from Firecrawl's write-up, "What Is Jev?", September 2026</div>
+  </section>
+
+  <!-- Slide 5: Jev vs an LLM -->
+  <section class="slide" data-slide="race">
+    <div class="hd">
+      <div class="h-eyebrow">The same question, two ways</div>
+      <h2 class="h-title">An LLM writes the answer. Jev <i>returns</i> it.</h2>
+    </div>
+    <div class="race">
+      <div class="lane" data-step="1">
+        <div class="lk">Chat LLM · one token at a time</div>
+        <pre class="typed" id="typed"></pre>
+        <div class="stat" data-step="3"><b>8.83 s</b> median per passage</div>
+      </div>
+      <div class="lane jev" data-step="1">
+        <div class="lk">Jev · one forward pass</div>
+        <div class="answers" data-step="2">
+          <div><span>intent</span><code>"refund"</code><em>0.94</em></div>
+          <div><span>urgency</span><code>78</code><em>0.81</em></div>
+          <div><span>angry</span><code>0.71</code><em></em></div>
+        </div>
+        <div class="stat" data-step="3"><b>0.35 s</b> median · about <b>580× cheaper</b></div>
+      </div>
+    </div>
+    <div class="fit" data-step="4">
+      <p><span class="ok">Good for</span>high-volume decisions with a fixed set of answers</p>
+      <p><span class="no">Not for</span>writing, code, or explaining its reasoning</p>
+    </div>
+    <div class="credit">Timing and cost: a test by Every's CEO against Fable 5.1, as reported by Firecrawl, September 2026</div>
+  </section>
+
+  <!-- Slide 6: why Jev is fast -->
+  <section class="slide" data-slide="fast">
+    <div class="hd">
+      <div class="h-eyebrow">Why Jev is fast</div>
+      <h2 class="h-title">Read the context once. <i>Answer</i> every question at once.</h2>
+    </div>
+    <svg class="full" id="svg-fast" viewBox="0 0 1600 900" aria-label="Block diagram: a shared context and three questions go into Jev as one input. Jev reads every token in one parallel pass. One slot at the end of each question becomes one answer, and the answers are collected into a JSON object."></svg>
+    <ol class="why3">
+      <li data-step="4"><span><b>About one token per question</b><span class="sub">Each answer is read off one spot at the end of its question. Nothing is written word by word.</span></span></li>
+      <li data-step="5"><span><b>The context is shared</b><span class="sub">The ticket is prefilled once and kept in cache. Every question reads it. Ten questions cost little more than one.</span></span></li>
+      <li data-step="6"><span><b>It is all prefill</b><span class="sub">All tokens go through the model at once. The GPU does full-speed math instead of waiting on memory one token at a time.</span></span></li>
+    </ol>
+  </section>
+
+  <!-- Slide 7: the original transformer -->
+  <section class="slide" data-slide="transformer">
+    <div class="hd">
+      <div class="h-eyebrow">2017 · Attention Is All You Need</div>
+      <h2 class="h-title">The original transformer had <i>two</i> halves</h2>
+    </div>
+    <svg class="full" id="svg-tf" viewBox="0 0 1600 900" aria-label="The original transformer: an encoder that reads the whole input sentence and a decoder that writes the translation one word at a time, joined by cross-attention."></svg>
+    <div class="credit">Vaswani et al., "Attention Is All You Need", NeurIPS 2017. Built for translation.</div>
+  </section>
+
+  <!-- Slide 8: the split into BERT and GPT -->
+  <section class="slide" data-slide="split">
+    <div class="hd">
+      <div class="h-eyebrow">2018 · one architecture, two families</div>
+      <h2 class="h-title">Cut it in half: BERT reads, GPT writes</h2>
+    </div>
+    <svg class="full" id="svg-split" viewBox="0 0 1600 900" aria-label="The transformer splits: the encoder becomes BERT, used to classify text, and the decoder becomes GPT, used to predict the next word."></svg>
+    <div class="credit">BERT: Devlin et al., Google, 2018 · GPT: Radford et al., OpenAI, 2018</div>
+  </section>
+
+  <!-- Slide 9: scaling -->
+  <section class="slide" data-slide="scale">
+    <div class="hd">
+      <div class="h-eyebrow">2018 – 2026 · parameters, log scale</div>
+      <h2 class="h-title">GPT kept scaling. BERT got <i>forgotten.</i></h2>
+    </div>
+    <svg class="full" id="svg-scale" viewBox="0 0 1600 900" aria-label="Chart of model size over time on a log scale. Decoder models grow from 117 million to 2.8 trillion parameters; encoder models stay under 1.5 billion."></svg>
+    <div class="outcome wide" data-step="4"><span class="k">What people did instead</span>To classify text, you prompted a giant text generator, waited for it to write an answer, then <b>parsed the string and hoped it followed the format.</b></div>
+  </section>
+
+  <!-- Slide 10: open-source Jevs -->
+  <section class="slide" data-slide="opensource">
+    <div class="hd">
+      <div class="h-eyebrow">Open-source Jevs · September–October 2026</div>
+      <h2 class="h-title">You can run one yourself. What is it <i>built on?</i></h2>
+    </div>
+    <table class="otab">
+      <thead><tr><th>Model</th><th>Who</th><th>Size</th><th>Built on</th><th>Family</th></tr></thead>
+      <tbody>
+        <tr data-step="1"><td>Laya</td><td class="who">Convai Innovations</td><td class="sz">421M</td><td>ModernBERT-large</td><td><span class="fam-tag bert">BERT</span></td></tr>
+        <tr data-step="1"><td>Von</td><td class="who">wfzyx</td><td class="sz">395M</td><td>ModernBERT</td><td><span class="fam-tag bert">BERT</span></td></tr>
+        <tr data-step="1"><td>d1-omni</td><td class="who">Liquid AI</td><td class="sz">600M</td><td>LFM2.5 encoder</td><td><span class="fam-tag bert">BERT</span></td></tr>
+        <tr data-step="2"><td>Kev</td><td class="who">Jared Palmer</td><td class="sz">0.8–9B</td><td>Qwen3.5 + LoRA</td><td><span class="fam-tag gpt">GPT</span></td></tr>
+        <tr data-step="2"><td>Nimble</td><td class="who">Bespoke Labs</td><td class="sz">9B</td><td>Qwen3.5-9B + LoRA</td><td><span class="fam-tag gpt">GPT</span></td></tr>
+        <tr data-step="2"><td>Tev1</td><td class="who">Together AI</td><td class="sz">4B</td><td>Qwen3.5-4B</td><td><span class="fam-tag gpt">GPT</span></td></tr>
+        <tr data-step="2"><td>NanoJev</td><td class="who">TianyuCodings</td><td class="sz">0.6B</td><td>Qwen3-0.6B</td><td><span class="fam-tag gpt">GPT</span></td></tr>
+        <tr data-step="2"><td>SemIf</td><td class="who">Theo Lee</td><td class="sz">4B</td><td>Qwen3.5-4B, reads logits</td><td><span class="fam-tag gpt">GPT</span></td></tr>
+        <tr data-step="2" class="us" data-on="3"><td>Unsloth recipe</td><td class="who">train your own</td><td class="sz">0.8–4B</td><td>Qwen3.5 · Llama 3.2 · Gemma 4</td><td><span class="fam-tag gpt">GPT</span></td></tr>
+      </tbody>
+    </table>
+    <div class="outcome wide" data-step="3"><span class="k">The pattern</span>Most open Jevs take a <b>GPT-style model and bolt on a decision head.</b> A few go back to BERT-style encoders: smaller and faster.</div>
+    <div class="credit">Sources: project pages on GitHub and Hugging Face, via systemonemodels.org, DataCamp and Pinggy round-ups · Unsloth docs, "Train your own decision model"</div>
+  </section>
+
+  <!-- Slide 11: train your own with Unsloth -->
+  <section class="slide" data-slide="unsloth">
+    <div class="hd">
+      <div class="h-eyebrow">Unsloth · train your own decision model</div>
+      <h2 class="h-title">Turn a small open model into a <i>Jev</i> in under an hour</h2>
+    </div>
+    <svg class="full" id="svg-unsloth" viewBox="0 0 1600 900" aria-label="Diagram: a frozen Qwen3.5 model loaded in 4-bit, with small LoRA adapters beside each layer and a new decision head on top that scores each option. The usual next-word output is skipped."></svg>
+    <div class="res" data-step="4" data-on="5">
+      <div class="rrow hd2"><span>Base model</span><span>Test accuracy</span><span></span><span style="text-align:right">VRAM</span><span style="text-align:right">Time</span></div>
+      <div class="rrow"><span>Qwen3.5-0.8B</span><span class="bar"><s></s><i style="--w:78%"></i></span><span class="acc">78%</span><span class="n">4 GB</span><span class="n">42 min</span></div>
+      <div class="rrow"><span>Qwen3.5-2B</span><span class="bar"><s></s><i style="--w:81%"></i></span><span class="acc">81%</span><span class="n">8 GB</span><span class="n">40 min</span></div>
+      <div class="rrow"><span>Llama 3.2 3B</span><span class="bar"><s></s><i style="--w:79%"></i></span><span class="acc">79%</span><span class="n">4.1 GB</span><span class="n">30 min</span></div>
+      <div class="rrow"><span>Gemma 4 E4B</span><span class="bar"><s></s><i style="--w:77%"></i></span><span class="acc">77%</span><span class="n">14.4 GB</span><span class="n">49 min</span></div>
+      <div class="rrow"><span>Laya</span><span class="bar"><s></s><i style="--w:77%"></i></span><span class="acc">77%</span><span class="n">2.5 GB</span><span class="n">10 min</span></div>
+      <div class="foot"><u>Before training: 30–37%</u>, about chance. Test set: 3,000 questions from 12 public datasets.</div>
+    </div>
+    <div class="outcome" data-step="6"><span class="k">Why it's cheap</span>LoRA leaves Qwen's weights frozen and trains only <b>small add-on matrices plus the new head</b>, a tiny fraction of the model. With Qwen loaded in 4-bit, the 2B model trains in 8 GB of GPU memory in about 40 minutes. That fits on a free Colab GPU.</div>
+    <div class="credit">Unsloth docs, "Train your own decision model with Unsloth", 2026. Head design follows Cloudflare's Clef.</div>
+  </section>
+
+  <!-- Slide 12: a System 1 for AI -->
+  <section class="slide" data-slide="ending">
+    <div class="hd">
+      <div class="h-eyebrow">Back to Kahneman</div>
+      <h2 class="h-title">A <i>System 1</i> for AI</h2>
+    </div>
+    <div class="sys">
+      <div class="sysc two" data-step="1">
+        <span class="ck">System 2 · think</span>
+        <b>A big LLM</b>
+        <p>Writes, plans, explains, codes, and makes the hard calls. Slow and expensive, and worth it when the task needs it.</p>
+        <p class="ex">fix the bug · a new, high-stakes case</p>
+      </div>
+      <div class="sysc one" data-step="2" data-on="3">
+        <span class="ck">System 1 · decide</span>
+        <b>A <i>Jev</i></b>
+        <p>Routes, ranks, flags, labels. Fast and cheap enough to run on every step, and it says how sure it is.</p>
+        <p class="ex">refund? · urgent? · safe to run?</p>
+      </div>
+    </div>
+    <div class="outcome wide" data-step="3"><span class="k">The takeaway</span>Let a fast model make the <b>routine calls.</b> When it isn't sure, or the stakes are high, <b>hand the decision to System 2.</b> That's how your own brain does it.</div>
+  </section>
+
+</div>
+
+<div id="counter"></div>
+<div id="hint">→ / click next · ← back · F fullscreen</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+// Custom slide controllers, keyed by data-slide: { enter(dir), leave(), step() -> true if consumed, back() -> true if consumed, key(e) -> true if consumed }
+const controllers = {};
+
+/* ---------- Custom slides ---------- */
+const T = (parent, x, y, text, cls, extra = {}) => { const t = el("text", { x, y, class: cls, ...extra }, parent); t.textContent = text; return t; };
+const arrowHead = (svg, id, color) => {
+  const defs = svg.querySelector("defs") || el("defs", {}, svg);
+  const m = el("marker", { id, viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse" }, defs);
+  el("path", { d: "M0,0 L10,5 L0,10 z", fill: color }, m);
+  return `url(#${id})`;
+};
+
+/* ---------- Slide 3: what Jev is ---------- */
+(() => {
+  const svg = document.getElementById("svg-what");
+  const ah = arrowHead(svg, "ah-what", "var(--ink)");
+  // Inputs
+  const inp = el("g", { "data-step": 1 }, svg);
+  el("rect", { x: 80, y: 215, width: 430, height: 290, class: "box" }, inp);
+  T(inp, 104, 252, "State", "lbl");
+  T(inp, 104, 296, "Support ticket #4471", "mono");
+  ["“I was charged twice for my", "order and I want my money", "back. This is the third time", "I'm writing about this.”"].forEach((l, i) => T(inp, 104, 340 + i * 34, l, "bt"));
+  el("rect", { x: 80, y: 530, width: 430, height: 250, class: "box" }, inp);
+  T(inp, 104, 567, "Questions", "lbl");
+  [["CHOICE", "intent: refund, shipping, other"], ["SCORE", "urgency, 0 to 100"], ["NOUL", "is the customer angry?"]]
+    .forEach(([c, q], i) => { T(inp, 104, 616 + i * 54, c, "chip"); T(inp, 200, 616 + i * 54, q, "bt"); });
+
+  // Jev
+  const mid = el("g", { "data-step": 2 }, svg);
+  el("path", { d: "M512,360 C580,360 580,450 636,450", class: "arr", "marker-end": ah }, mid);
+  el("path", { d: "M512,655 C580,655 580,560 636,560", class: "arr", "marker-end": ah }, mid);
+  el("rect", { x: 640, y: 380, width: 290, height: 250, rx: 4, class: "jevblock" }, mid);
+  T(mid, 785, 500, "Jev", "jevname", { "text-anchor": "middle" });
+  T(mid, 785, 556, "one forward pass", "jevsub", { "text-anchor": "middle" });
+  T(mid, 785, 580, "all questions in parallel", "jevsub", { "text-anchor": "middle" });
+  T(mid, 785, 604, "no text generated", "jevsub", { "text-anchor": "middle" });
+
+  // Outputs
+  const out = el("g", { "data-step": 3 }, svg);
+  [[300, 450], [505, 505], [705, 560]].forEach(([y, y0]) => el("path", { d: `M934,${y0} C990,${y0} 990,${y} 1036,${y}`, class: "arr", "marker-end": ah }, out));
+  el("rect", { x: 1040, y: 215, width: 480, height: 190, class: "box" }, out);
+  T(out, 1064, 250, "intent · choice", "lbl");
+  [["refund", .94], ["shipping", .04], ["other", .02]].forEach(([k, p], i) => {
+    const y = 292 + i * 38;
+    T(out, 1064, y + 6, k, "mono");
+    el("rect", { x: 1190, y: y - 10, width: 250, height: 16, class: "pbar bg" }, out);
+    el("rect", { x: 1190, y: y - 10, width: Math.max(3, 250 * p), height: 16, class: "pbar" }, out);
+    T(out, 1452, y + 6, p.toFixed(2), "mono");
+  });
+  el("rect", { x: 1040, y: 430, width: 230, height: 150, class: "box" }, out);
+  T(out, 1064, 465, "urgency · score", "lbl");
+  T(out, 1064, 535, "78", "big"); T(out, 1140, 535, "/ 100", "mono");
+  T(out, 1064, 564, "confidence 0.81", "mono", { style: "fill:var(--pencil);font-size:15px" });
+  el("rect", { x: 1290, y: 430, width: 230, height: 150, class: "box" }, out);
+  T(out, 1314, 465, "angry · noul", "lbl");
+  T(out, 1314, 535, "0.71", "big");
+  T(out, 1314, 564, "probability of yes", "mono", { style: "fill:var(--pencil);font-size:15px" });
+  T(out, 1040, 610, "Example answers, for illustration", "ptv");
+
+  // Price and speed
+  const st = el("g", { "data-step": 4 }, svg);
+  el("rect", { x: 1040, y: 660, width: 480, height: 120, class: "box" }, st);
+  T(st, 1064, 712, "$0.042", "disp"); T(st, 1180, 712, "per million input tokens", "bt dim");
+  T(st, 1064, 760, "70–500 ms", "disp"); T(st, 1250, 760, "end to end · output free", "bt dim");
+  T(st, 1040, 810, "TypeSafe's published figures, September 2026", "ptv");
+})();
+
+/* ---------- Slide 6: why Jev is fast ---------- */
+(() => {
+  const svg = document.getElementById("svg-fast");
+  const ah = arrowHead(svg, "ah-fast", "var(--ink)");
+  const ahc = arrowHead(svg, "ahc-fast", "var(--cobalt)");
+  const H = 76, LY = [192, 327, 462]; // three parallel question lanes (top y)
+  // Build 1: the context, prefilled once into a cache
+  const ctx = el("g", { "data-step": 1 }, svg);
+  el("rect", { x: 80, y: LY[0], width: 380, height: H, class: "ctxhl", "data-on": 5 }, ctx);
+  el("rect", { x: 80, y: LY[0], width: 380, height: H, class: "box", style: "fill-opacity:.6" }, ctx);
+  for (let x = 96; x < 460; x += 18) el("line", { x1: x, y1: LY[0] + 54, x2: x, y2: LY[0] + H, class: "tick" }, ctx);
+  T(ctx, 100, LY[0] + 30, "CONTEXT", "chip");
+  T(ctx, 100, LY[0] + 52, "“I was charged twice for…”", "bt", { style: "font-size:20px" });
+  for (let x = 100; x < 460; x += 40) el("line", { x1: x, y1: LY[0] + H + 4, x2: x, y2: LY[1] - 4, class: "feed" }, ctx);
+  el("rect", { x: 80, y: LY[1], width: 380, height: H, rx: 4, class: "jevblock" }, ctx);
+  T(ctx, 100, LY[1] + 52, "Jev", "jevname", { style: "font-size:42px" });
+  T(ctx, 176, LY[1] + 34, "PREFILL 1 · THE CONTEXT", "jevsub");
+  T(ctx, 176, LY[1] + 56, "all tokens in parallel", "jevsub");
+  el("path", { d: `M462,${LY[1] + H / 2} H486`, class: "arr", "marker-end": ah }, ctx);
+  const CX = 490, CW = 110, CT = LY[0], CB = LY[2] + H;
+  el("rect", { x: CX, y: CT, width: CW, height: CB - CT, class: "ctxhl", "data-on": 5 }, ctx);
+  el("rect", { x: CX, y: CT, width: CW, height: CB - CT, class: "box", style: "stroke:var(--cobalt);stroke-width:2;fill-opacity:.6" }, ctx);
+  T(ctx, CX + CW / 2, CT + 30, "KV CACHE", "chip", { "text-anchor": "middle" });
+  for (let r = 0; r < 12; r++) for (let c = 0; c < 4; c++)
+    el("rect", { x: CX + 17 + c * 20, y: CT + 50 + r * 25, width: 14, height: 17, fill: "var(--cobalt)", opacity: .18 + ((r * 7 + c * 3) % 5) * .08 }, ctx);
+
+  // Build 2: three questions, prefilled side by side, each reading the same cache
+  const qs = el("g", { "data-step": 2 }, svg);
+  T(qs, 900, LY[0] - 16, "Prefill 2 · all three questions at once", "lbl");
+  const Q = [["Q1", "intent?"], ["Q2", "urgency?"], ["Q3", "angry?"]];
+  const slotY = [];
+  Q.forEach(([c, q], i) => {
+    const y = LY[i], ym = y + H / 2;
+    el("path", { d: `M${CX + CW + 2},${ym} H646`, class: "arr c", "marker-end": ahc }, qs);
+    el("rect", { x: 650, y, width: 220, height: H, class: "box" }, qs);
+    T(qs, 668, y + 30, c, "chip");
+    T(qs, 668, y + 60, q, "bt");
+    el("rect", { x: 826, y: y + 13, width: 30, height: 50, rx: 3, class: "slot", "data-on": 4 }, qs);
+    el("path", { d: `M872,${ym} H896`, class: "arr", "marker-end": ah }, qs);
+    el("rect", { x: 900, y, width: 200, height: H, rx: 4, class: "jevblock" }, qs);
+    T(qs, 1000, y + 34, `PREFILL · ${c}`, "jevsub", { "text-anchor": "middle" });
+    T(qs, 1000, y + 56, "+ cached context", "jevsub", { "text-anchor": "middle" });
+    slotY.push(ym);
+  });
+  el("path", { d: `M1112,${LY[0] + 6} h8 V${LY[2] + H - 6} h-8`, class: "mk-pen" }, qs);
+
+  // Build 3: one slot -> one answer -> JSON
+  const out = el("g", { "data-step": 3 }, svg);
+  const ans = ["“refund”", "78", "true"];
+  slotY.forEach((y, i) => {
+    el("path", { d: `M1124,${y} H1136`, class: "arr", "marker-end": ah }, out);
+    el("rect", { x: 1140, y: y - 22, width: 110, height: 44, class: "box" }, out);
+    T(out, 1195, y + 6, ans[i], "mono", { "text-anchor": "middle" });
+    el("path", { d: `M1252,${y} C1272,${y} 1272,${300 + i * 26 + 40} 1296,${300 + i * 26 + 40}`, class: "arr", "marker-end": ah }, out);
+  });
+  el("rect", { x: 1300, y: 262, width: 220, height: 190, class: "box" }, out);
+  T(out, 1316, 292, "JSON out", "lbl");
+  const lines = [["{", ""], [" \"intent\": ", "\"refund\","], [" \"urgency\": ", "78,"], [" \"angry\": ", "true"], ["}", ""]];
+  lines.forEach(([k, v], i) => {
+    const t = el("text", { x: 1316, y: 328 + i * 26, class: "json", style: "white-space:pre;font-size:16px" }, out);
+    const a = el("tspan", { class: k.includes(":") ? "k" : "" }, t); a.textContent = k;
+    const b = el("tspan", {}, t); b.textContent = v;
+  });
+  T(out, 1300, 478, "+ a probability for each", "ptv");
+
+  // Build 5: the context is shared
+  const br = el("g", { "data-step": 5 }, svg);
+  T(br, 90, 455, "computed once,", "note");
+  T(br, 90, 490, "read by all 3 questions", "note");
+  el("path", { d: "M340,470 C400,470 440,470 484,470", class: "mk-pen", "marker-end": ahc }, br);
+
+  // Build 6: it is all prefill
+  const pf = el("g", { "data-step": 6 }, svg);
+  el("rect", { x: 1300, y: 500, width: 220, height: 34, rx: 3, fill: "var(--highlighter)" }, pf);
+  T(pf, 1410, 522, "PREFILL ONLY · NO DECODE", "chip", { "text-anchor": "middle", style: "fill:var(--ink);font-size:12px;letter-spacing:.06em" });
+})();
+
+/* ---------- Slides 7 and 8: the transformer, then the split ---------- */
+function drawTransformer(svg, split) {
+  const ah = arrowHead(svg, "ah-" + svg.id, "var(--ink)");
+  const ahc = arrowHead(svg, "ahc-" + svg.id, "var(--cobalt)");
+  const tokens = (g, x0, y, words, nextIdx) => words.forEach((w, i) => {
+    const x = x0 + i * 84;
+    el("rect", { x, y, width: 74, height: 40, rx: 3, class: "tok" + (i === nextIdx ? " next" : "") }, g);
+    T(g, x + 37, y + 26, w, "tokt");
+  });
+
+  // Encoder
+  const enc = el("g", { class: "half enc", ...(split ? { "data-on": 1 } : { "data-step": 1 }) }, svg);
+  T(enc, 490, 300, "Encoder", "disp ttl", { "text-anchor": "middle", ...(split ? { "data-on": 2 } : {}) });
+  el("rect", { x: 330, y: 330, width: 320, height: 300, class: "blk" }, enc);
+  el("rect", { x: 360, y: 370, width: 260, height: 90, class: "sub-blk" }, enc);
+  T(enc, 490, 422, "Self-attention", "bt", { "text-anchor": "middle" });
+  el("rect", { x: 360, y: 500, width: 260, height: 90, class: "sub-blk" }, enc);
+  T(enc, 490, 552, "Feed-forward", "bt", { "text-anchor": "middle" });
+  T(enc, 312, 486, "× N", "mono", { "text-anchor": "end" });
+  tokens(enc, 322, 690, ["the", "cat", "sat", "down"]);
+  [359, 443, 527, 611].forEach(x => el("path", { d: `M${x},686 L${x},638`, class: "arr", "marker-end": ah }, enc));
+  T(enc, 490, 770, "reads the whole sentence at once", "bt dim", { "text-anchor": "middle" });
+
+  // Decoder
+  const dec = el("g", { class: "half dec", ...(split ? { "data-on": 1 } : { "data-step": 2 }) }, svg);
+  T(dec, 1110, 300, "Decoder", "disp ttl", { "text-anchor": "middle", ...(split ? { "data-on": 2 } : {}) });
+  el("rect", { x: 950, y: 330, width: 320, height: 300, class: "blk" }, dec);
+  [["Masked self-attention", 350], ["Cross-attention", 445], ["Feed-forward", 540]].forEach(([t, y]) => {
+    // GPT has no encoder to attend to, so its cross-attention layer fades out in the split
+    const g = el("g", t === "Cross-attention" && split ? { class: "ttl", "data-on": 1 } : {}, dec);
+    el("rect", { x: 980, y, width: 260, height: 70, class: "sub-blk" }, g);
+    T(g, 1110, y + 42, t, "bt", { "text-anchor": "middle" });
+  });
+  tokens(dec, 942, 690, ["le", "chat", "s'est"]);
+  [979, 1063, 1147].forEach(x => el("path", { d: `M${x},686 L${x},638`, class: "arr", "marker-end": ah }, dec));
+  el("path", { d: "M1270,480 L1318,480", class: "arr c", "marker-end": ahc }, dec);
+  el("rect", { x: 1322, y: 460, width: 96, height: 40, rx: 3, class: "tok next" }, dec);
+  T(dec, 1370, 486, "assis", "tokt");
+  T(dec, 1370, 528, "next word", "ptv", { "text-anchor": "middle" });
+  T(dec, 1110, 770, "writes one word at a time", "bt dim", { "text-anchor": "middle" });
+
+  // Cross-attention bridge
+  const x = el("g", { class: "xattn", ...(split ? { "data-on": 1 } : { "data-step": 3 }) }, svg);
+  el("path", { d: "M652,480 L976,480", class: "arr c", "marker-end": ahc }, x);
+  T(x, 800, 466, "what the encoder read", "ptv", { "text-anchor": "middle" });
+  if (!split) T(x, 800, 812, "Translation: English in, French out", "lbl", { "text-anchor": "middle" });
+}
+drawTransformer(document.getElementById("svg-tf"), false);
+(() => {
+  const svg = document.getElementById("svg-split");
+  drawTransformer(svg, true);
+  const bert = el("g", { "data-step": 2 }, svg);
+  T(bert, 340, 306, "BERT", "fam");
+  T(bert, 340, 808, "encoder only", "famsub");
+  const gpt = el("g", { "data-step": 2 }, svg);
+  T(gpt, 1260, 306, "GPT", "fam");
+  T(gpt, 1260, 808, "decoder only", "famsub");
+  // BERT's job: a label for the whole input
+  const job = el("g", { "data-step": 3 }, svg);
+  const ah = arrowHead(svg, "ahj-split", "var(--cobalt)");
+  el("path", { d: "M470,326 L470,250", class: "arr c", "marker-end": ah }, job);
+  el("rect", { x: 380, y: 196, width: 220, height: 48, rx: 3, class: "tok next" }, job);
+  T(job, 490, 228, "positive · 0.97", "tokt");
+  T(job, 620, 228, "a label, not text", "note");
+})();
+
+/* ---------- Slide 9: scaling chart ---------- */
+(() => {
+  const svg = document.getElementById("svg-scale");
+  const X = yr => 200 + (yr - 2017) * 140, Y = p => 700 - (Math.log10(p) - 8) * 105;
+  const ax = el("g", {}, svg);
+  [[1e8, "100M"], [1e9, "1B"], [1e10, "10B"], [1e11, "100B"], [1e12, "1T"]].forEach(([p, l]) => {
+    el("line", { x1: 200, x2: 1500, y1: Y(p), y2: Y(p), class: "gridl" }, ax);
+    T(ax, 185, Y(p) + 5, l, "axl", { "text-anchor": "end" });
+  });
+  [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026].forEach(y => T(ax, X(y), 738, y, "axl", { "text-anchor": "middle" }));
+
+  const root = { yr: 2017.45, p: 213e6, n: "Transformer", v: "213M" };
+  const D = [{ yr: 2018.45, p: 117e6, n: "GPT-1", v: "117M" }, { yr: 2019.1, p: 1.5e9, n: "GPT-2", v: "1.5B" }, { yr: 2020.4, p: 175e9, n: "GPT-3", v: "175B" }, { yr: 2022.3, p: 540e9, n: "PaLM", v: "540B" }, { yr: 2024.55, p: 405e9, n: "Llama 3.1", v: "405B" },
+    { yr: 2024.97, p: 671e9, n: "DeepSeek-V3", v: "671B" }, { yr: 2025.53, p: 1e12, n: "Kimi K2", v: "1T" }, { yr: 2026.55, p: 2.8e12, n: "Kimi K3", v: "2.8T" }];
+  const E = [{ yr: 2018.8, p: 340e6, n: "BERT", v: "340M" }, { yr: 2019.55, p: 355e6, n: "RoBERTa", v: "355M" }, { yr: 2021.0, p: 1.5e9, n: "DeBERTa", v: "1.5B" }, { yr: 2024.97, p: 395e6, n: "ModernBERT", v: "395M" }];
+  const line = (pts, cls, g) => el("path", { d: "M" + pts.map(q => `${X(q.yr)},${Y(q.p)}`).join(" L"), class: "ser " + cls }, g);
+  const dot = (q, cls, g, dx = 12, dy = -12, anchor = "start") => {
+    el("circle", { cx: X(q.yr), cy: Y(q.p), r: cls === "root" ? 8 : 7, class: "pt " + cls }, g);
+    T(g, X(q.yr) + dx, Y(q.p) + dy, q.n, "ptl " + cls, { "text-anchor": anchor });
+    T(g, X(q.yr) + dx, Y(q.p) + dy + 18, q.v, "ptv", { "text-anchor": anchor });
+  };
+  const s1 = el("g", { "data-step": 1 }, svg);
+  line([root, D[0]], "dec", s1); line([root, E[0]], "enc", s1);
+  dot(root, "root", s1, -12, -26, "end"); dot(D[0], "dec", s1, 14, 8); dot(E[0], "enc", s1, 14, -12);
+  const s2 = el("g", { "data-step": 2 }, svg);
+  line(D, "dec", s2);
+  // label placement per point: [dx, dy, anchor]
+  const lp = [null, [-12, -12, "end"], [-12, -12, "end"], [0, -40, "middle"], [0, 34, "middle"], [14, 34, "start"], [-14, -30, "end"], [0, -40, "middle"]];
+  D.slice(1).forEach((q, i) => dot(q, "dec", s2, ...lp[i + 1]));
+  T(s2, 1120, 560, "biggest ones are open weights,", "note", { "text-anchor": "middle" });
+  T(s2, 1120, 592, "counting every expert (MoE)", "note", { "text-anchor": "middle" });
+  const s3 = el("g", { "data-step": 3 }, svg);
+  line([E[0], ...E.slice(1)], "enc", s3);
+  E.slice(1).forEach((q, i) => dot(q, "enc", s3, 0, i === 1 ? -26 : 34, "middle"));
+})();
+
+/* ---------- Slide 11: Qwen + LoRA + decision head ---------- */
+(() => {
+  const svg = document.getElementById("svg-unsloth");
+  const ah = arrowHead(svg, "ah-uns", "var(--ink)");
+  const ahc = arrowHead(svg, "ahc-uns", "var(--cobalt)");
+  const L = 120, R = 520, N = 6, LH = 34, GAP = 12, TOP = 420; // frozen layer stack
+  // Build 1: the input and a frozen Qwen
+  const q = el("g", { "data-step": 1 }, svg);
+  [["ticket", 9, "var(--grid-major)"], ["question", 4, "var(--sheet)"], ["options", 5, "var(--highlighter)"]].reduce((x, [lbl, n, f]) => {
+    for (let i = 0; i < n; i++) el("rect", { x: x + i * 22, y: 752, width: 18, height: 26, fill: f, stroke: "var(--ink)", "stroke-width": 1.2 }, q);
+    T(q, x, 800, lbl, "ptv");
+    return x + n * 22 + 16;
+  }, L);
+  el("path", { d: `M${(L + R) / 2},746 V${TOP + N * (LH + GAP) + 26}`, class: "arr", "marker-end": ah }, q);
+  el("rect", { x: L - 20, y: TOP - 60, width: R - L + 40, height: N * (LH + GAP) + 80, rx: 6, class: "blk" }, q);
+  T(q, L, TOP - 24, "Qwen3.5-2B", "disp", { style: "font-size:30px" });
+  T(q, R, TOP - 26, "frozen · 4-bit", "lbl", { "text-anchor": "end" });
+  for (let i = 0; i < N; i++) {
+    const y = TOP + i * (LH + GAP);
+    el("rect", { x: L, y, width: R - L - 50, height: LH, class: "sub-blk" }, q);
+    T(q, L + 14, y + 23, "layer", "ptv");
+  }
+  // Build 2: LoRA adapters beside every layer
+  const lo = el("g", { "data-step": 2 }, svg);
+  for (let i = 0; i < N; i++) el("rect", { x: R - 40, y: TOP + i * (LH + GAP) + 4, width: 22, height: LH - 8, rx: 2, fill: "var(--cobalt)" }, lo);
+  T(lo, R + 50, TOP + 70, "LoRA adapters", "note");
+  T(lo, R + 50, TOP + 102, "rank 16 · trained", "note", { style: "font-size:24px" });
+  el("path", { d: `M${R + 46},${TOP + 62} C${R + 20},${TOP + 50} ${R + 10},${TOP + 40} ${R - 14},${TOP + 24}`, class: "mk-pen", "marker-end": ahc }, lo);
+  // Build 3: new decision head on top, next-word output skipped
+  const hd = el("g", { "data-step": 3 }, svg);
+  el("path", { d: `M${(L + R) / 2 - 30},${TOP - 62} V${TOP - 96}`, class: "arr", "marker-end": ah }, hd);
+  el("rect", { x: L - 20, y: TOP - 170, width: 300, height: 70, rx: 4, fill: "var(--highlighter)", stroke: "var(--ink)", "stroke-width": 2 }, hd);
+  T(hd, L, TOP - 140, "Decision head · new", "ptl");
+  T(hd, L, TOP - 116, "scores every option", "ptv", { style: "fill:var(--ink)" });
+  el("rect", { x: L + 300, y: TOP - 170, width: 160, height: 70, rx: 4, fill: "none", stroke: "var(--pencil)", "stroke-width": 1.5, "stroke-dasharray": "5 5" }, hd);
+  T(hd, L + 380, TOP - 140, "next-word output", "ptv", { "text-anchor": "middle" });
+  T(hd, L + 380, TOP - 118, "skipped", "ptv", { "text-anchor": "middle" });
+  el("line", { x1: L + 306, y1: TOP - 106, x2: L + 454, y2: TOP - 164, stroke: "var(--pencil)", "stroke-width": 1.5 }, hd);
+  [["refund", .94], ["shipping", .04], ["other", .02]].forEach(([k, p], i) => {
+    const x = L - 20 + i * 150, y = TOP - 200;
+    T(hd, x, y, k, "mono", { style: "font-size:16px" });
+    el("rect", { x, y: y + 8, width: 100, height: 8, class: "pbar bg" }, hd);
+    el("rect", { x, y: y + 8, width: Math.max(3, 100 * p), height: 8, class: "pbar" }, hd);
+    T(hd, x + 106, y + 16, p.toFixed(2), "ptv");
+  });
+})();
+
+/* ---------- Slide 5: an LLM types, Jev answers ---------- */
+(() => {
+  const slide = document.querySelector('[data-slide="race"]');
+  const pre = document.getElementById("typed");
+  const chunks = ['{"', 'intent', '":', ' "', 'ref', 'und', '",\n', ' "', 'urg', 'ency', '":', ' 78', ',\n', ' "', 'angry', '":', ' true', '}'];
+  let timer = null;
+  const reset = () => { clearInterval(timer); timer = null; pre.textContent = ""; pre.classList.remove("done"); };
+  slide.addEventListener("k", e => {
+    if (e.detail === 0) return reset();
+    if (e.detail === 1 && !timer) {
+      reset(); let i = 0;
+      timer = setInterval(() => { pre.textContent += chunks[i++]; if (i >= chunks.length) { clearInterval(timer); pre.classList.add("done"); } }, 260);
+    }
+    if (e.detail >= 3 && !pre.classList.contains("done")) { clearInterval(timer); pre.textContent = chunks.join(""); pre.classList.add("done"); }
+  });
+})();
+
+
+
+// Generic builder for slides without their own controller: reveals [data-step] elements in order
+function stepper(slide) {
+  const els = [...slide.querySelectorAll("[data-step]")];
+  const ons = [...slide.querySelectorAll("[data-on]")];
+  const max = Math.max(0, ...[...els.map(e => +e.dataset.step), ...ons.map(e => +e.dataset.on)].filter(Number.isFinite));
+  let k = 0;
+  // data-step: hidden until step n. data-on: gets class "on" from step n (for moves, not reveals). Listeners can watch the "k" event.
+  const render = () => {
+    els.forEach(e => e.classList.toggle("pending", +e.dataset.step > k));
+    ons.forEach(e => e.classList.toggle("on", +e.dataset.on <= k));
+    slide.dispatchEvent(new CustomEvent("k", { detail: k }));
+  };
+  return {
+    enter(dir) { k = dir < 0 ? max : 0; render(); },
+    step() { if (k >= max) return false; k++; render(); return true; },
+    back() { if (k === 0) return false; k--; render(); return true; },
+  };
+}
+document.querySelectorAll(".slide").forEach(sl => { if (!controllers[sl.dataset.slide]) controllers[sl.dataset.slide] = stepper(sl); });
+
+/* ---------- Deck navigation ---------- */
+const slides = [...document.querySelectorAll(".slide")];
+let cur = 0;
+const counter = document.getElementById("counter");
+const ctl = i => controllers[slides[i].dataset.slide];
+function go(i) {
+  if (i < 0 || i >= slides.length) return;
+  const dir = i < cur ? -1 : 1;
+  ctl(cur)?.leave?.();
+  slides[cur].classList.remove("current");
+  cur = i;
+  slides[cur].classList.add("current");
+  ctl(cur)?.enter?.(dir);
+  counter.textContent = `${cur + 1} / ${slides.length}`;
+  try { history.replaceState(null, "", "#" + (cur + 1)); } catch {}
+}
+addEventListener("keydown", e => {
+  const c = ctl(cur);
+  if (c?.key?.(e)) { e.preventDefault(); return; }
+  if (["ArrowRight", "PageDown", "Enter"].includes(e.key)) { e.preventDefault(); if (!c?.step?.()) go(cur + 1); }
+  else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); if (!c?.back?.()) go(cur - 1); }
+  else if (e.key.toLowerCase() === "f") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
+});
+addEventListener("click", e => { if (e.button === 0) dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" })); });
+
+const hint = document.getElementById("hint");
+let hintT;
+const showHint = () => { hint.classList.remove("gone"); clearTimeout(hintT); hintT = setTimeout(() => hint.classList.add("gone"), 3000); };
+addEventListener("mousemove", showHint);
+showHint();
+
+go(Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1)));
+</script>
+</body>
+</html>
