@@ -1,0 +1,1405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to Present Any Idea · 38 Tips</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Caveat:wght@600&display=swap">
+<style>
+/* House template: 16:9 lab graph paper, letterboxed. 1cqw = 1% slide width. */
+:root {
+  --paper: #F7F8FA;
+  --grid: #EBEEF2;
+  --grid-major: #DDE2E9;
+  --ink: #0F172A;
+  --pencil: #64748B;
+  --slate: #475569;
+  --cobalt: #2F54EB;
+  --cobalt-soft: rgba(47,84,235,.10);
+  --highlighter: #FFE45E;
+  --good: #2F54EB;
+  --good-soft: rgba(47,84,235,.10);
+  --bad: #E5484D;
+  --bad-soft: rgba(229,72,77,.09);
+  --frame: #E3E6EB;
+  --night: #0B1120;
+  --sheet: #FFFFFF;
+  --surface: #F3F5F8;
+  --line: #D3D9E1;
+  --hairline: rgba(15,23,42,.12);
+  --shadow-sm: 0 .18cqw .55cqw rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.05);
+  --shadow-md: 0 .45cqw 1.4cqw rgba(15,23,42,.09), 0 .12cqw .3cqw rgba(15,23,42,.05);
+  --shadow-lg: 0 .8cqw 2.2cqw rgba(15,23,42,.13), 0 .18cqw .45cqw rgba(15,23,42,.06);
+  --radius: .45cqw;
+  --display: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; background: var(--frame); color: var(--ink);
+  overflow: hidden; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+
+#deck { position: fixed; inset: 0; display: grid; place-items: center; }
+.slide {
+  --bg-grid: var(--grid); --bg-major: var(--grid-major);
+  position: absolute;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--bg-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-major) 1px, transparent 1px),
+    linear-gradient(var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+  background-size: 5% 8.889%, 5% 8.889%, 1% 1.778%, 1% 1.778%;
+  overflow: hidden;
+  visibility: hidden;
+}
+.slide.quiet { --bg-grid: #E8EBF0; --bg-major: #DCE1E8; }
+.slide.current { visibility: visible; }
+
+/* Builds */
+[data-step] { transition: opacity .35s cubic-bezier(.22,1,.36,1), transform .35s cubic-bezier(.22,1,.36,1); }
+.pending { opacity: 0 !important; transform: translateY(.4cqw); }
+svg [data-step].pending { transform: none; }
+.instant [data-step], .instant [data-on], .instant mark { transition: none !important; }
+
+/* Animated yellow highlighter mark */
+mark {
+  color: inherit;
+  background: linear-gradient(var(--highlighter), var(--highlighter)) no-repeat 0 68% / 0% 66%;
+  transition: background-size .65s cubic-bezier(.22,1,.36,1);
+  padding: 0 .12em; margin: 0 -.12em;
+}
+mark.on { background-size: 100% 66%; }
+
+/* Series handwritten cobalt notes */
+.hand-note {
+  font: 600 3.2cqw/1.08 var(--hand); color: var(--cobalt);
+  transform: rotate(-2deg); display: block;
+}
+.hand-note.sm { font-size: 2.35cqw; line-height: 1.12; }
+.hand-note.center { text-align: center; }
+.hand-note small {
+  display: block; font: 500 1.15cqw/1.3 var(--mono); color: var(--pencil);
+  letter-spacing: .06em; margin-top: .5cqw; transform: rotate(2deg);
+}
+
+/* Header + giant editorial cobalt tip numeral */
+.hd { position: absolute; left: 5cqw; top: 3.2cqw; right: 5cqw; display: grid; gap: .45cqw; z-index: 3; }
+.slide.tip .hd { right: 18cqw; }
+.h-eyebrow { font: 500 1.2cqw var(--mono); letter-spacing: .13em; text-transform: uppercase; color: var(--pencil); }
+.h-title { margin: 0; font: 400 3.6cqw/1.05 var(--display); letter-spacing: -.012em; color: var(--ink); text-wrap: balance; }
+.h-title i { font-style: italic; }
+.tipno {
+  position: absolute; right: 5cqw; top: 2.2cqw;
+  font: 400 6.6cqw/.9 var(--display); color: var(--cobalt); letter-spacing: -.025em; z-index: 3;
+}
+.tipno small {
+  display: block; font: 500 1.1cqw var(--mono); letter-spacing: .14em; text-transform: uppercase;
+  color: var(--pencil); text-align: right; margin-bottom: .3cqw;
+}
+/* Compact left-aligned source credit — readable & clear of centered #hint */
+.credit {
+  position: absolute; left: 5cqw; bottom: 1.85cqw; max-width: 35.5cqw;
+  font: 400 1.08cqw/1.25 var(--mono); color: var(--pencil);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 2;
+}
+
+/* Cover slide */
+.cover-wrap {
+  position: absolute; inset: 0; padding: 5cqw;
+  display: grid; grid-template-columns: 1.05fr .95fr; gap: 3.5cqw; align-items: center;
+}
+.cover-copy { display: grid; gap: 1.45cqw; align-content: center; }
+.cover-copy .h-title { font-size: 5.6cqw; line-height: 1.02; }
+.cover-copy .lede { margin: 0; font: 400 1.72cqw/1.42 var(--body); color: var(--slate); max-width: 40ch; }
+.cover-art {
+  position: relative; border-radius: .6cqw; overflow: hidden;
+  border: 1px solid var(--grid-major); box-shadow: var(--shadow-lg);
+  aspect-ratio: 4 / 3; background: #FFFFFF;
+}
+.cover-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cover-meta {
+  position: absolute; left: 1cqw; bottom: 1cqw; right: 1cqw;
+  background: rgba(11,17,32,.88); backdrop-filter: blur(8px);
+  color: #DCE4EC; border-radius: .4cqw; padding: .72cqw 1.05cqw;
+  display: flex; justify-content: space-between; align-items: center;
+  font: 500 1.12cqw var(--mono); letter-spacing: .06em;
+}
+.cover-meta b { color: var(--highlighter); font-weight: 600; }
+
+/* Part divider slides */
+.part-wrap { position: absolute; left: 5cqw; right: 10cqw; top: 50%; transform: translateY(-50%); display: grid; gap: 1.35cqw; }
+.part-wrap .h-eyebrow { color: var(--cobalt); }
+.part-wrap .h-title { font-size: 6.2cqw; line-height: 1.02; }
+.part-wrap .lede { margin: 0; font: 400 1.95cqw/1.38 var(--body); color: var(--slate); max-width: 42ch; }
+
+/* Open-paper typographic cues (ultra-concise, phone-readable, visual leads) */
+.pts {
+  position: absolute; left: 5cqw; width: 34.5cqw; top: 16cqw;
+  display: grid; gap: 2.4cqw; align-content: start; z-index: 2;
+}
+.pts p {
+  margin: 0; display: grid; grid-template-columns: 1.35cqw 1fr; gap: .85cqw;
+  font: 400 1.52cqw/1.32 var(--body); color: var(--slate);
+}
+.pts p::before {
+  content: ""; width: .76cqw; height: .76cqw; margin-top: .78cqw;
+  border: .18cqw solid var(--cobalt); border-radius: 50%;
+}
+.pts b { font-weight: 600; color: var(--ink); display: block; font-size: 1.2em; line-height: 1.18; margin-bottom: .16cqw; }
+.pts strong { color: var(--ink); font-weight: 600; }
+
+/* Right-hand visual stage (52.5cqw wide — visuals dominate the slide!) */
+.stage {
+  position: absolute; left: 42.5cqw; right: 5cqw; top: 14.2cqw; bottom: 5.4cqw;
+  display: grid; align-items: center; z-index: 2;
+}
+.stage.wide { left: 5cqw; right: 5cqw; top: 14.2cqw; bottom: 5.4cqw; align-items: center; }
+
+/* Editorial frames (height: auto by default so cards never have empty bottom halves) */
+.vis-card {
+  width: 100%; height: auto; align-self: center;
+  background: var(--sheet); border: 1px solid var(--grid-major); border-radius: var(--radius);
+  box-shadow: var(--shadow-md); overflow: hidden; position: relative;
+  display: grid; align-content: center; padding: 1.8cqw 2cqw; gap: 1.15cqw;
+}
+.vis-card.fill { height: 100%; }
+.vis-card.dark { background: var(--night); border-color: var(--night); color: #F8FAFC; }
+.vis-card.art { display: block; height: 100%; padding: 0; background: #FFFFFF; }
+.vis-card.art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vis-card.art.contain { display: block; height: 100%; padding: 0; }
+.vis-card.art.contain img { object-fit: contain; padding: .8cqw; mix-blend-mode: multiply; }
+.vis-card svg.fit { width: 100%; height: 100%; display: block; }
+.art-cap {
+  position: absolute; left: 1cqw; bottom: 1cqw;
+  background: rgba(11,17,32,.9); color: #F8FAFC;
+  font: 500 1.12cqw var(--mono); letter-spacing: .06em; text-transform: uppercase;
+  padding: .38cqw .8cqw; border-radius: .25cqw;
+}
+.art-cap.light { background: rgba(251, 252, 253, .95); color: var(--ink); border: 1px solid var(--grid-major); }
+
+/* Open-paper right-hand note panel (series signature look) */
+.note-stage {
+  width: 100%; display: grid; gap: 1.6cqw; justify-items: center; align-content: center;
+  padding: 1.5cqw 1cqw;
+}
+.note-card {
+  width: 100%; background: var(--sheet); border: 1px solid var(--grid-major);
+  border-left: .38cqw solid var(--highlighter); border-radius: .35cqw;
+  box-shadow: var(--shadow-md); padding: 1.8cqw 2cqw; display: grid; gap: .75cqw;
+}
+.note-card .ck { font: 500 1.15cqw var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--cobalt); }
+.note-card .big { font: 400 2.55cqw/1.15 var(--display); color: var(--ink); }
+.note-card p { margin: 0; font: 400 1.55cqw/1.4 var(--body); color: var(--slate); }
+
+/* Restrained series eyebrow labels (replaces loud pill badges on regular cards) */
+.ck {
+  font: 600 1.15cqw var(--mono); letter-spacing: .11em; text-transform: uppercase;
+  color: var(--cobalt);
+}
+.ck.dim { color: var(--pencil); }
+.ck.bad { color: var(--bad); }
+.ck.good { color: var(--good); }
+.ck.gold { color: var(--highlighter); }
+
+/* Semantic status pills — used ONLY on literal Avoid vs. Do comparisons */
+.pill {
+  display: inline-flex; align-items: center; gap: .38cqw;
+  font: 600 1.12cqw var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  padding: .24cqw .68cqw; border-radius: .25cqw; justify-self: start;
+}
+.pill.bad { background: var(--bad-soft); color: var(--bad); }
+.pill.good { background: var(--good-soft); color: var(--good); }
+
+/* SVG typography — ~1.5x larger for mobile YouTube legibility */
+svg .lbl { font: 600 18.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; fill: var(--pencil); }
+svg .lbl.cob { fill: var(--cobalt); }
+svg .lbl.good { fill: var(--good); }
+svg .lbl.bad { fill: var(--bad); }
+svg .bt { font: 400 24px var(--body); fill: var(--ink); }
+svg .bt.b { font-weight: 600; }
+svg .bt.dim { fill: var(--slate); }
+svg .bt.sm { font-size: 21px; }
+svg .mono { font: 500 20px var(--mono); fill: var(--ink); }
+svg .mono.sm { font-size: 17.5px; fill: var(--pencil); }
+svg .disp { font: 400 35px var(--display); fill: var(--ink); letter-spacing: -.015em; }
+svg .note { font: 600 34px var(--hand); fill: var(--cobalt); }
+
+/* Multi-card visual grids (title + ONE crisp line max!) */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2cqw; width: 100%; align-items: stretch; }
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.65cqw; width: 100%; align-items: stretch; }
+.g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4cqw; width: 100%; align-items: stretch; }
+
+.scard {
+  background: var(--sheet); border: 1px solid var(--grid-major); border-radius: var(--radius);
+  box-shadow: var(--shadow-md); padding: 1.5cqw 1.6cqw;
+  display: grid; gap: .75cqw; align-content: start;
+}
+.scard > b { font: 400 2.35cqw/1.1 var(--display); color: var(--ink); }
+.g4 .scard > b { font-size: 2.02cqw; white-space: nowrap; }
+.scard p { margin: 0; font: 400 1.55cqw/1.38 var(--body); color: var(--slate); }
+.scard p strong { color: var(--ink); font-weight: 600; }
+.scard .thumb {
+  width: 100%; height: 16cqw; border-radius: .35cqw; overflow: hidden;
+  border: 1px solid var(--hairline); background: #FFFFFF; margin: .15cqw 0;
+}
+.scard .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; mix-blend-mode: multiply; }
+.scard .mini-viz {
+  width: 100%; height: 13.5cqw; border-radius: .35cqw;
+  background: var(--surface); border: 1px solid var(--hairline); display: block;
+}
+
+/* Split artwork showcase (Laser) */
+.split {
+  background: var(--sheet); border: 1px solid var(--grid-major); border-radius: var(--radius);
+  box-shadow: var(--shadow-md); overflow: hidden; display: grid; grid-template-rows: 22.5cqw auto;
+}
+.split .s-img { position: relative; background: #F7FAFC; overflow: hidden; border-bottom: 1px solid var(--hairline); min-height: 0; }
+.split .s-img img { width: 100%; height: 100%; object-fit: contain; display: block; mix-blend-mode: multiply; padding-top: 1.6cqw; }
+.split .s-img .pill {
+  position: absolute; left: 1cqw; top: 1cqw;
+  background: rgba(251,252,253,.96); border: 1px solid var(--hairline); box-shadow: var(--shadow-sm);
+}
+.split .s-body { padding: 1.3cqw 1.6cqw 1.5cqw; display: grid; gap: .4cqw; }
+.split .s-body > b { font: 500 2.05cqw/1.12 var(--display); color: var(--ink); }
+.split .s-body p { margin: 0; font: 400 1.52cqw/1.38 var(--body); color: var(--slate); }
+.split .s-body strong { color: var(--ink); font-weight: 600; }
+
+/* Keynote mockups */
+.mockup { background: #FFFFFF; border: 1px solid var(--grid-major); border-radius: .4cqw; box-shadow: var(--shadow-sm); overflow: hidden; margin: .15cqw 0; }
+.mockup-bar { height: 2cqw; background: var(--surface); border-bottom: 1px solid var(--hairline); display: flex; align-items: center; gap: .4cqw; padding: 0 .85cqw; }
+.mockup-bar i { width: .52cqw; height: .52cqw; border-radius: 50%; background: #CBD5E1; display: block; }
+.mockup-bar span { margin-left: auto; font: 500 1.05cqw var(--mono); color: var(--pencil); letter-spacing: .05em; }
+.mockup-body { padding: 1.6cqw 1.8cqw; min-height: 15cqw; display: grid; align-content: center; gap: .6cqw; }
+
+/* Compact horizontal 4-beat sequence (Title + 1 short line ONLY, big text) */
+.seq { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: .95cqw; width: 100%; align-items: stretch; }
+.seq .st {
+  background: var(--sheet); border: 1px solid var(--grid-major); border-top: .32cqw solid var(--cobalt);
+  border-radius: var(--radius); box-shadow: var(--shadow-md);
+  padding: 1.8cqw 1.5cqw; display: grid; gap: .75cqw; align-content: start; justify-items: start;
+}
+.seq .st.hi { border-top-color: var(--highlighter); background: #FFFFFF; }
+.seq .st .seq-ico {
+  width: 100%; height: 8.5cqw; background: var(--surface); border: 1px solid var(--hairline);
+  border-radius: .35cqw; display: block; margin: .15cqw 0;
+}
+.seq .st > b { font: 400 2.55cqw/1.06 var(--display); color: var(--ink); }
+.seq .st p { margin: 0; font: 400 1.52cqw/1.32 var(--body); color: var(--slate); }
+.seq .st p strong { color: var(--ink); font-weight: 600; }
+.seq .ar { align-self: center; font: 500 2cqw var(--mono); color: var(--cobalt); }
+
+/* Editorial pull-quote monument (dark used sparingly on 2 quote slides) */
+.qmon { padding: 2.6cqw 2.8cqw; display: grid; gap: 1.3cqw; align-content: center; }
+.qmon blockquote { margin: 0; font: 400 italic 3.1cqw/1.18 var(--display); color: #FFFFFF; letter-spacing: -.015em; }
+.qmon blockquote em { font-style: italic; color: var(--highlighter); }
+.qmon .who { font: 500 1.18cqw var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #94A3B8; }
+.qmon .who b { color: #A9BBFF; font-weight: 600; }
+
+/* Swaps (Never apologize — big scannable quotes) */
+.swaps { display: grid; gap: 1.5cqw; width: 100%; }
+.swap { display: grid; grid-template-columns: 1fr 3.6cqw 1fr; gap: 1cqw; align-items: stretch; }
+.swap .say {
+  background: var(--sheet); border: 1px solid var(--grid-major); border-radius: var(--radius);
+  box-shadow: var(--shadow-sm); padding: 1.4cqw 1.75cqw; display: grid; gap: .5cqw; align-content: center;
+}
+.swap .say.bad { background: var(--surface); }
+.swap .say.good { border-left: .35cqw solid var(--highlighter); }
+.swap .say p { margin: 0; font: 400 1.68cqw/1.32 var(--body); color: var(--ink); }
+.swap .say.bad p { color: var(--pencil); text-decoration: line-through; text-decoration-color: rgba(229,72,77,.6); text-decoration-thickness: 2px; }
+.swap .say.good p { font-weight: 500; }
+.swap .ar { display: grid; place-items: center; }
+.swap .ar span { width: 2.7cqw; height: 2.7cqw; border-radius: 50%; background: var(--cobalt-soft); color: var(--cobalt); display: grid; place-items: center; font: 600 1.45cqw var(--mono); }
+
+/* Studio DAW waveform */
+.daw-stack { display: grid; gap: 1.6cqw; width: 100%; }
+.daw-card { background: var(--sheet); border: 1px solid var(--grid-major); border-radius: var(--radius); box-shadow: var(--shadow-md); padding: 1.55cqw 1.9cqw; display: grid; gap: 1cqw; }
+.daw-hd { display: flex; justify-content: space-between; align-items: center; }
+.daw-quote { font: 400 1.72cqw/1.38 var(--body); color: var(--ink); }
+.daw-quote .fill { background: var(--bad-soft); color: var(--bad); font-weight: 600; padding: .08cqw .42cqw; border-radius: .25cqw; }
+.daw-quote .gap {
+  display: inline-block; background: rgba(250,212,40,.72); color: var(--ink);
+  font: 600 1.18cqw var(--mono); padding: .2cqw .7cqw; border-radius: 99px;
+  margin: 0 .35cqw; vertical-align: .08cqw; border: 1px solid rgba(15,23,42,.16);
+}
+.daw-wave { width: 100%; height: 5.2cqw; display: block; }
+
+/* Ah-Counter bars */
+.tally-rows { display: grid; gap: 1.25cqw; }
+.tally-r { display: grid; grid-template-columns: 6.4cqw 1fr 4.4cqw; gap: .95cqw; align-items: center; }
+.tally-w { font: 500 1.8cqw var(--display); font-style: italic; color: var(--ink); text-align: right; }
+.tally-bar { height: 2.2cqw; background: var(--surface); border: 1px solid var(--hairline); border-radius: 99px; overflow: hidden; padding: .22cqw; }
+.tally-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #EC6A6E, #E5484D); }
+.tally-n { font: 600 1.4cqw var(--mono); color: var(--bad); }
+
+/* Toastmasters Timing Lights Console */
+.lights-console {
+  background: var(--night); border-radius: .65cqw; padding: 2.2cqw 1.8cqw;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2cqw; align-items: center;
+}
+.lamp { display: grid; justify-items: center; gap: .7cqw; text-align: center; }
+.lamp .bulb { width: 6.4cqw; height: 6.4cqw; border-radius: 50%; }
+.lamp.g .bulb { background: radial-gradient(circle at 35% 35%, #8EDCC1, #12A67A); box-shadow: 0 0 1.4cqw rgba(18,166,122,.42); }
+.lamp.y .bulb { background: radial-gradient(circle at 35% 35%, #FFF0A3, #E0B400); box-shadow: 0 0 1.4cqw rgba(224,180,0,.42); }
+.lamp.r .bulb { background: radial-gradient(circle at 35% 35%, #F6A9AB, #E5484D); box-shadow: 0 0 1.4cqw rgba(229,72,77,.42); }
+.lamp b { font: 500 1.48cqw var(--body); color: #FFFFFF; }
+.lamp span { font: 500 1.05cqw var(--mono); color: #CBD5E1; letter-spacing: .05em; text-transform: uppercase; }
+
+/* Illusion of transparency bars (qualitative — no invented percentages) */
+.meters { display: grid; gap: 1.5cqw; }
+.meter { background: var(--surface); border: 1px solid var(--hairline); border-radius: .4cqw; padding: 1.45cqw 1.65cqw; display: grid; gap: .75cqw; }
+.meter .top { display: flex; justify-content: space-between; align-items: baseline; }
+.meter .lvl { font: 400 2.55cqw/1 var(--display); color: var(--ink); }
+.meter .track { height: 1.05cqw; background: #E2E7EC; border-radius: 99px; overflow: hidden; }
+.meter .fill { height: 100%; border-radius: 99px; }
+
+/* Closing & Sources */
+.picks { position: absolute; left: 5cqw; right: 5cqw; top: 15.2cqw; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8cqw; }
+.pick {
+  background: color-mix(in srgb, var(--sheet) 94%, transparent);
+  border: 1px solid var(--grid-major); border-left: .38cqw solid var(--highlighter);
+  border-radius: .35cqw; box-shadow: var(--shadow-md);
+  padding: 1.6cqw 1.8cqw 1.8cqw; display: grid; gap: .8cqw; align-content: start;
+}
+.pick .pick-ico {
+  width: 100%; height: 8.2cqw; background: var(--surface); border: 1px solid var(--hairline);
+  border-radius: .35cqw; display: block;
+}
+.pick > b { font: 400 2.45cqw/1.06 var(--display); color: var(--ink); }
+.pick p { margin: 0; font: 400 1.52cqw/1.35 var(--body); color: var(--slate); }
+.pick strong { color: var(--ink); font-weight: 600; }
+.outcome {
+  position: absolute; left: 5cqw; right: 5cqw; bottom: 4.5cqw;
+  padding: 1.15cqw 1.55cqw; border-left: .38cqw solid var(--cobalt);
+  background: color-mix(in srgb, var(--sheet) 94%, transparent);
+  border-top: 1px solid var(--grid-major); border-right: 1px solid var(--grid-major); border-bottom: 1px solid var(--grid-major);
+  font: 400 1.52cqw/1.4 var(--body); color: var(--ink);
+}
+.outcome .k { display: block; font: 600 1.1cqw var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--cobalt); margin-bottom: .25cqw; }
+
+.srcs { position: absolute; left: 5cqw; right: 5cqw; top: 13.8cqw; display: grid; grid-template-columns: 1fr 1fr; gap: 2.2cqw; }
+.src-col { background: var(--sheet); border: 1px solid var(--grid-major); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 1.65cqw 1.9cqw; display: grid; gap: .95cqw; align-content: start; }
+.src-col ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .82cqw; }
+.src-col li { font: 400 1.35cqw/1.32 var(--body); color: var(--ink); border-bottom: 1px solid var(--hairline); padding-bottom: .68cqw; }
+.src-col li:last-child { border-bottom: none; padding-bottom: 0; }
+.src-col a { color: var(--ink); text-decoration: none; font-weight: 600; }
+.src-col a:hover { color: var(--cobalt); text-decoration: underline; }
+.src-col li span { display: block; font: 400 1.08cqw/1.3 var(--mono); color: var(--cobalt); margin-top: .18cqw; }
+
+/* Presenter controls */
+.ui { transition: opacity .6s; z-index: 10; }
+.ui.gone { opacity: 0; pointer-events: none; }
+#hint {
+  position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  font: 400 12px var(--mono); color: var(--ink); background: var(--paper); border: 1px solid var(--grid-major);
+  border-radius: 3px; padding: 6px 10px; white-space: nowrap; max-width: calc(100vw - 140px); overflow: hidden; text-overflow: ellipsis;
+}
+#nav { position: fixed; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 6px; }
+#nav button {
+  font: 500 16px var(--mono); width: 38px; height: 34px; color: var(--ink);
+  background: var(--paper); border: 1px solid var(--grid-major); border-radius: 3px; cursor: pointer;
+}
+#nav button:hover { background: var(--sheet); }
+#counter { position: fixed; right: 16px; top: calc(12px + env(safe-area-inset-top, 0px)); font: 400 12px var(--mono); color: var(--pencil); z-index: 10; }
+
+@media (hover: none) { .ui.gone { opacity: 1; pointer-events: auto; } }
+@media (prefers-reduced-motion: reduce) { [data-step], mark, .ui { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+  <!-- Slide 1: Cover -->
+  <section class="slide" data-slide="cover">
+    <div class="cover-wrap">
+      <div class="cover-copy">
+        <div class="h-eyebrow">Pitches, talks &amp; demos · 38 tips · 6 parts</div>
+        <h1 class="h-title">How to <i>present</i> any idea</h1>
+        <p class="lede">Prep, nerves, voice, stage presence, and Q&amp;A. One tip per slide — for startup pitches, keynotes, demos, and talks.</p>
+      </div>
+      <div class="cover-art">
+        <img src="img/cover_hero.jpg" alt="Speaker presenting on a modern stage">
+        <div class="cover-meta">
+          <span>FIELD GUIDE · 38 TIPS</span>
+          <b>1 SLIDE = 1 TIP</b>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 2: Toastmasters Session Format -->
+  <section class="slide" data-slide="toastmasters-format">
+    <div class="hd">
+      <div class="h-eyebrow">Where many of these tips come from · Toastmasters</div>
+      <h2 class="h-title">How a Toastmasters <i>session</i> works</h2>
+    </div>
+    <div class="picks">
+      <div class="pick">
+        <span class="ck">01 · 5–7 min each</span>
+        <svg class="pick-ico" viewBox="0 0 260 110">
+          <rect x="26" y="20" width="74" height="70" rx="7" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+          <rect x="38" y="34" width="38" height="9" rx="3" fill="#FFE45E" stroke="#0F172A" stroke-width="1.2"/>
+          <rect x="38" y="52" width="50" height="6" rx="3" fill="#94A3B8"/>
+          <rect x="38" y="66" width="42" height="6" rx="3" fill="#CBD5E1"/>
+          <path d="M112 55 L140 55 M133 48 L140 55 L133 62" fill="none" stroke="#2F54EB" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="156" y="40" width="10" height="30" rx="5" fill="#94A3B8"/>
+          <rect x="174" y="26" width="10" height="58" rx="5" fill="#2F54EB"/>
+          <rect x="192" y="20" width="10" height="70" rx="5" fill="#0F172A"/>
+          <rect x="210" y="30" width="10" height="50" rx="5" fill="#2F54EB"/>
+          <rect x="228" y="42" width="10" height="26" rx="5" fill="#94A3B8"/>
+        </svg>
+        <b>Prepared speeches</b>
+        <p>Planned talks practicing <strong>one skill</strong> at a time.</p>
+      </div>
+      <div class="pick">
+        <span class="ck">02 · 2–3 min each</span>
+        <svg class="pick-ico" viewBox="0 0 260 110">
+          <rect x="20" y="34" width="96" height="42" rx="21" fill="#0B1120"/>
+          <circle cx="44" cy="55" r="10" fill="#12A67A"/>
+          <circle cx="68" cy="55" r="10" fill="#E0B400"/>
+          <circle cx="92" cy="55" r="10" fill="#E5484D"/>
+          <rect x="132" y="20" width="108" height="70" rx="8" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+          <path d="M146 43 L152 49 L163 37" fill="none" stroke="#2F54EB" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="172" y="40" width="54" height="8" rx="4" fill="#2F54EB"/>
+          <circle cx="154" cy="68" r="6" fill="#FFE45E" stroke="#0F172A" stroke-width="1.8"/>
+          <rect x="172" y="64" width="44" height="8" rx="4" fill="#0F172A"/>
+        </svg>
+        <b>Evaluations</b>
+        <p>What worked well + <strong>one clear thing to fix.</strong></p>
+      </div>
+      <div class="pick">
+        <span class="ck">03 · 1–2 min each</span>
+        <svg class="pick-ico" viewBox="0 0 260 110">
+          <rect x="30" y="20" width="68" height="70" rx="10" fill="#FFE45E" stroke="#0F172A" stroke-width="2"/>
+          <text class="disp" x="64" y="68" text-anchor="middle" style="font-size:42px">?</text>
+          <path d="M112 55 L142 55 M135 48 L142 55 L135 62" fill="none" stroke="#2F54EB" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="158" y="34" width="11" height="42" rx="5.5" fill="#2F54EB"/>
+          <rect x="178" y="22" width="11" height="66" rx="5.5" fill="#0F172A"/>
+          <rect x="198" y="30" width="11" height="50" rx="5.5" fill="#2F54EB"/>
+          <rect x="218" y="42" width="11" height="26" rx="5.5" fill="#94A3B8"/>
+        </svg>
+        <b>Table Topics</b>
+        <p>Impromptu prompts — <strong>think on your feet.</strong></p>
+      </div>
+    </div>
+    <div class="outcome" data-step="1"><span class="k">Rotating meeting roles</span><b>Toastmaster</b> (host) · <b>Timer</b> (green / yellow / red) · <b>Ah-Counter</b> (fillers) · <b>Grammarian</b> (language) · <b>Evaluators</b> (feedback)</div>
+  </section>
+
+  <!-- Parts and all 38 tips are inserted before #closing -->
+
+  <!-- Closing: Pick three -->
+  <section class="slide" data-slide="pick-three" id="closing">
+    <div class="hd">
+      <div class="h-eyebrow">Before your next talk</div>
+      <h2 class="h-title">Don't try all 38. Pick <i>three</i>.</h2>
+    </div>
+    <div class="picks">
+      <div class="pick">
+        <span class="ck">01 · Nerves</span>
+        <svg class="pick-ico" viewBox="0 0 260 110">
+          <line x1="20" y1="84" x2="240" y2="84" stroke="#CBD5E1" stroke-width="1.5"/>
+          <path d="M24 84 C58 84 74 28 108 28 C156 28 184 84 236 84" fill="none" stroke="#2F54EB" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="108" cy="28" r="6" fill="#FFE45E" stroke="#0F172A" stroke-width="2"/>
+          <text class="mono sm" x="62" y="102" text-anchor="middle" style="fill:#2F54EB">4s in</text>
+          <text class="mono sm" x="184" y="102" text-anchor="middle" style="fill:#2F54EB">6–8s out</text>
+        </svg>
+        <b>Breathe out longer</b>
+        <p>Say <strong>"I'm excited."</strong> Know line one cold.</p>
+      </div>
+      <div class="pick">
+        <span class="ck">02 · Delivery</span>
+        <svg class="pick-ico" viewBox="0 0 260 110">
+          <rect x="24" y="38" width="10" height="34" rx="4" fill="#94A3B8"/><rect x="42" y="28" width="10" height="54" rx="4" fill="#94A3B8"/><rect x="60" y="36" width="10" height="38" rx="4" fill="#94A3B8"/>
+          <rect x="88" y="26" width="46" height="58" rx="8" fill="#FFE45E" stroke="#0F172A" stroke-width="1.8"/>
+          <text class="mono sm" x="111" y="61" text-anchor="middle" style="fill:#0F172A;font-weight:700">1s</text>
+          <rect x="152" y="20" width="12" height="70" rx="5" fill="#2F54EB"/><rect x="172" y="16" width="12" height="78" rx="5" fill="#2F54EB"/><rect x="192" y="24" width="12" height="62" rx="5" fill="#0F172A"/><rect x="212" y="34" width="12" height="42" rx="5" fill="#94A3B8"/>
+        </svg>
+        <b>Pause on key words</b>
+        <p>Slow down. Trade <strong>"um"</strong> for silence.</p>
+      </div>
+      <div class="pick">
+        <span class="ck">03 · Clarity</span>
+        <svg class="pick-ico" viewBox="0 0 260 110">
+          <circle cx="130" cy="55" r="40" fill="rgba(47,84,235,.08)" stroke="#2F54EB" stroke-dasharray="5 5" stroke-width="1.8"/>
+          <circle cx="130" cy="55" r="24" fill="rgba(250,212,40,.65)"/>
+          <circle cx="130" cy="55" r="10" fill="#0F172A"/>
+          <circle cx="130" cy="55" r="3.5" fill="#FFE45E"/>
+        </svg>
+        <b>One core takeaway</b>
+        <p>Open with a promise. Keep the example.</p>
+      </div>
+    </div>
+    <div class="outcome" data-step="1"><span class="k">Then repeat</span>Record one rehearsal → ask listeners <b>“where did focus dip?”</b> → pick <b>three new tips</b> next talk.</div>
+  </section>
+
+  <!-- Sources (every URL verified live HTTP 200) -->
+  <section class="slide quiet" data-slide="sources">
+    <div class="hd">
+      <div class="h-eyebrow">Sources &amp; further reading</div>
+      <h2 class="h-title">Where these <i>tips</i> come from</h2>
+    </div>
+    <div class="srcs">
+      <div class="src-col">
+        <span class="ck">Toastmasters International</span>
+        <ul>
+          <li><a href="https://www.toastmasters.org/resources/public-speaking-tips" target="_blank" rel="noopener">Public Speaking Tips</a><span>toastmasters.org/resources/public-speaking-tips</span></li>
+          <li><a href="https://www.toastmasters.org/resources/your-speaking-voice" target="_blank" rel="noopener">Your Speaking Voice</a><span>toastmasters.org/resources/your-speaking-voice</span></li>
+          <li><a href="https://www.toastmasters.org/resources/resource-library" target="_blank" rel="noopener">Resource Library (Gestures: Your Body Speaks)</a><span>toastmasters.org/resources/resource-library</span></li>
+          <li><a href="https://www.toastmasters.org/membership/club-meeting-roles/ah-counter" target="_blank" rel="noopener">Ah-Counter Role</a> · <a href="https://www.toastmasters.org/membership/club-meeting-roles/timer" target="_blank" rel="noopener">Timer Role</a><span>toastmasters.org/membership/club-meeting-roles/</span></li>
+          <li><a href="https://www.toastmasters.org/magazine" target="_blank" rel="noopener">Toastmaster Magazine (Q&amp;A, Gestures, Fillers)</a><span>toastmasters.org/magazine</span></li>
+        </ul>
+      </div>
+      <div class="src-col">
+        <span class="ck dim">Great Speakers &amp; Behavioral Science</span>
+        <ul>
+          <li><a href="https://ocw.mit.edu/courses/res-tll-005-how-to-speak-january-iap-2018/" target="_blank" rel="noopener">Patrick Winston — How to Speak (MIT OCW)</a><span>ocw.mit.edu · Promise, cycling, no laser, final slide</span></li>
+          <li><a href="https://www.microsoft.com/en-us/research/publication/how-to-give-a-good-research-talk/" target="_blank" rel="noopener">Simon Peyton Jones — How to Give a Good Research Talk</a><span>microsoft.com/en-us/research · Talk as ad, examples</span></li>
+          <li><a href="https://www.youtube.com/watch?v=4LEZED1YXm0" target="_blank" rel="noopener">Kristen Grauman — Tips for Preparing a Clear Talk (CVPR)</a><span>youtube.com · Audience, signposting, lead early</span></li>
+          <li><a href="https://hbr.org/2013/06/how-to-give-a-killer-presentation" target="_blank" rel="noopener">Chris Anderson (HBR)</a> · <a href="https://www.youtube.com/watch?v=OAkXA1xGB90" target="_blank" rel="noopener">Jessica Neighbor (Vocal Warmups)</a><span>hbr.org · youtube.com · Also J.-L. Doumont &amp; M. Abrahams</span></li>
+          <li><a href="https://www.hbs.edu/faculty/Pages/item.aspx?num=46028" target="_blank" rel="noopener">Brooks (2014)</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9873947/" target="_blank" rel="noopener">Balban et al. (2023)</a> · <a href="https://www.ted.com/talks/amy_cuddy_your_body_language_may_shape_who_you_are" target="_blank" rel="noopener">Cuddy (TED)</a><span>Savitsky &amp; Gilovich (2003) · Körner et al. (2022, Psych. Bull.) · <a href="https://www.buckleyschool.com/magazine/articles/make-yourself-bigger/" target="_blank" rel="noopener" style="color:var(--cobalt);font-weight:500">Buckley School</a></span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div id="counter"></div>
+<div id="hint" class="ui">→ / click next · ← back · F fullscreen</div>
+<div id="nav" class="ui"><button id="prev" aria-label="Previous">←</button><button id="next" aria-label="Next">→</button></div>
+
+<script>
+const TM = "Toastmasters", SPJ = "S. Peyton Jones", WIN = "P. Winston (MIT)", GRA = "K. Grauman (UT Austin)", DOU = "J.-L. Doumont", AND = "C. Anderson (TED)", ABR = "M. Abrahams (Stanford GSB)";
+
+const dotCloud = () => {
+  let out = "", r = 11;
+  for (let i = 0; i < 58; i++) {
+    r = (r * 73 + 29) % 997;
+    const x = 36 + (r % 648), y = 56 + ((r * 13) % 350);
+    if (Math.hypot(x - 360, y - 220) < 126) continue;
+    if (y > 312 && y < 386 && x > 190 && x < 530) continue;
+    out += `<circle cx="${x}" cy="${y}" r="${i % 3 === 0 ? 6.5 : 4.8}" fill="#CBD5E1"/>`;
+  }
+  return out;
+};
+
+const waveBars = (count, width, fn) => {
+  const step = width / count, w = Math.max(4.5, step * 0.56);
+  let out = "";
+  for (let i = 0; i < count; i++) {
+    const { h, fill, op = 1 } = fn(i);
+    out += `<rect x="${(i * step + 1.5).toFixed(1)}" y="${(37 - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(w / 2).toFixed(1)}" fill="${fill}" opacity="${op}"/>`;
+  }
+  return out;
+};
+const amp = i => 18 + Math.abs(Math.sin(i * 0.72) * 28 + Math.cos(i * 1.9) * 18);
+
+const VIS = {
+  audience: () => `<div class="g3">
+    <div class="scard"><span class="ck">Room 01</span><b>Team / peer review</b><svg class="mini-viz" viewBox="0 0 320 168">
+      <text class="mono sm" x="16" y="38" style="font-size:14px">CONTEXT</text><rect x="116" y="22" width="186" height="22" rx="5" fill="#E2E8F0"/><rect x="116" y="22" width="44" height="22" rx="5" fill="#94A3B8"/>
+      <text class="mono sm" x="16" y="76" style="font-size:14px">CORE IDEA</text><rect x="116" y="60" width="186" height="22" rx="5" fill="#E2E8F0"/><rect x="116" y="60" width="96" height="22" rx="5" fill="#FFE45E" stroke="#0F172A" stroke-width="1.5"/>
+      <text class="mono sm" x="16" y="114" style="font-size:14px">DETAILS</text><rect x="116" y="98" width="186" height="22" rx="5" fill="#E2E8F0"/><rect x="116" y="98" width="176" height="22" rx="5" fill="#2F54EB"/>
+      <text class="mono sm" x="160" y="152" text-anchor="middle" style="font-size:15px">insiders in the room</text>
+    </svg><p>Skip basics. Stress-test the <strong>details</strong>.</p></div>
+    <div class="scard"><span class="ck">Room 02</span><b>Pitch / conference</b><svg class="mini-viz" viewBox="0 0 320 168">
+      <text class="mono sm" x="16" y="38" style="font-size:14px">CONTEXT</text><rect x="116" y="22" width="186" height="22" rx="5" fill="#E2E8F0"/><rect x="116" y="22" width="68" height="22" rx="5" fill="#94A3B8"/>
+      <text class="mono sm" x="16" y="76" style="font-size:14px">CORE IDEA</text><rect x="116" y="60" width="186" height="22" rx="5" fill="#E2E8F0"/><rect x="116" y="60" width="176" height="22" rx="5" fill="#FFE45E" stroke="#0F172A" stroke-width="1.5"/>
+      <text class="mono sm" x="16" y="114" style="font-size:14px">DETAILS</text><rect x="116" y="98" width="186" height="22" rx="5" fill="#E2E8F0"/><rect x="116" y="98" width="94" height="22" rx="5" fill="#2F54EB"/>
+      <text class="mono sm" x="160" y="152" text-anchor="middle" style="font-size:15px">investors &amp; peers</text>
+    </svg><p>Don't bury the lead. <strong>Sell the insight.</strong></p></div>
+    <div class="scard"><span class="ck">Room 03</span><b>Keynote / all-hands</b><svg class="mini-viz" viewBox="0 0 320 168">
+      <text class="mono sm" x="16" y="38" style="font-size:14px">CONTEXT</text><rect x="116" y="22" width="186" height="22" rx="5" fill="#E2E8F0"/><rect x="116" y="22" width="172" height="22" rx="5" fill="#0F172A"/>
+      <text class="mono sm" x="16" y="76" style="font-size:14px">CORE IDEA</text><rect x="116" y="60" width="186" height="22" rx="5" fill="#E2E8F0"/><rect x="116" y="60" width="154" height="22" rx="5" fill="#FFE45E" stroke="#0F172A" stroke-width="1.5"/>
+      <text class="mono sm" x="16" y="114" style="font-size:14px">DETAILS</text><rect x="116" y="98" width="186" height="22" rx="5" fill="#E2E8F0"/><rect x="116" y="98" width="66" height="22" rx="5" fill="#2F54EB"/>
+      <text class="mono sm" x="160" y="152" text-anchor="middle" style="font-size:15px">broad mixed room</text>
+    </svg><p>Motivate broadly. <strong>Lead with why.</strong></p></div>
+  </div>`,
+
+  one: () => `<div class="vis-card fill" style="padding:1.2cqw"><svg class="fit" viewBox="0 0 720 460">
+    <text class="lbl" x="24" y="34">SIGNAL VS. NOISE</text>
+    ${dotCloud()}
+    <circle cx="360" cy="220" r="108" fill="rgba(47,84,235,.06)" stroke="rgba(47,84,235,.24)" stroke-dasharray="6 6"/>
+    <circle cx="360" cy="220" r="64" fill="rgba(250,212,40,.52)"/>
+    <circle cx="360" cy="220" r="20" fill="#0F172A"/>
+    <circle cx="360" cy="220" r="7" fill="#FFE45E"/>
+    <rect x="206" y="330" width="308" height="44" rx="22" fill="#0B1120"/>
+    <text class="mono sm" x="360" y="358" text-anchor="middle" style="fill:#FFE45E;font-weight:600">THE ONE CORE SENTENCE</text>
+  </svg></div>`,
+
+  ad: () => `<div class="vis-card fill" style="padding:1.1cqw"><svg class="fit" viewBox="0 0 720 460">
+    <defs><marker id="mad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9z" fill="#2F54EB"/></marker></defs>
+    <text class="lbl cob" x="24" y="34">THE TALK (BILLBOARD)</text>
+    <text class="lbl" x="456" y="34">THE FULL DOC</text>
+    <rect x="24" y="56" width="336" height="332" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+    <rect x="44" y="78" width="296" height="72" rx="8" fill="#2F54EB"/>
+    <text class="disp" x="64" y="122" style="fill:#FFFFFF;font-size:30px">20%</text>
+    <text class="bt sm b" x="150" y="120" style="fill:#FFFFFF">Why it matters</text>
+    <rect x="44" y="166" width="296" height="202" rx="8" fill="rgba(250,212,40,.65)" stroke="#0F172A" stroke-width="1.8"/>
+    <text class="disp" x="192" y="256" text-anchor="middle" style="font-size:46px">80%</text>
+    <text class="bt b" x="192" y="300" text-anchor="middle">Your key idea</text>
+    <text class="mono sm" x="192" y="336" text-anchor="middle" style="fill:#0F172A">INTUITION FIRST</text>
+    <path d="M372 222 L434 222" fill="none" stroke="#2F54EB" stroke-width="4" marker-end="url(#mad)"/>
+    <rect x="478" y="84" width="212" height="296" rx="8" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5"/>
+    <rect x="466" y="72" width="212" height="296" rx="8" fill="#EEF2F6" stroke="#94A3B8" stroke-width="1.5"/>
+    <rect x="454" y="60" width="212" height="296" rx="8" fill="#F8FAFC" stroke="#64748B" stroke-width="1.8"/>
+    <rect x="476" y="92" width="120" height="14" rx="3" fill="#64748B"/>
+    <rect x="476" y="126" width="168" height="9" rx="2" fill="#CBD5E1"/>
+    <rect x="476" y="146" width="154" height="9" rx="2" fill="#CBD5E1"/>
+    <rect x="476" y="166" width="164" height="9" rx="2" fill="#CBD5E1"/>
+    <rect x="476" y="198" width="168" height="62" rx="5" fill="#E2E8F0"/>
+    <text class="mono sm" x="560" y="235" text-anchor="middle">DATA · DETAILS</text>
+    <rect x="476" y="278" width="168" height="9" rx="2" fill="#CBD5E1"/>
+    <rect x="476" y="298" width="136" height="9" rx="2" fill="#CBD5E1"/>
+    <rect x="476" y="318" width="150" height="9" rx="2" fill="#CBD5E1"/>
+    <text class="note" x="360" y="436" text-anchor="middle">make them want to dig deeper</text>
+  </svg></div>`,
+
+  /* Conceptual depth diagram — Wide & shallow vs Narrow & deep (zero fake axes) */
+  example: () => `<div class="vis-card fill" style="padding:1.1cqw"><svg class="fit" viewBox="0 0 720 460">
+    <defs><marker id="mex" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9z" fill="#0F172A"/></marker></defs>
+    <text class="lbl bad" x="24" y="34">✕ WIDE &amp; SHALLOW (OVERVIEW)</text>
+    <rect x="24" y="50" width="672" height="58" rx="10" fill="rgba(229,72,77,.1)" stroke="#E5484D" stroke-width="1.8" stroke-dasharray="6 5"/>
+    <text class="mono sm" x="360" y="85" text-anchor="middle" style="fill:#E5484D;font-weight:600">WHOLE LANDSCAPE · DEFINITIONS · EVERYTHING YOU TRIED</text>
+    <text class="lbl good" x="24" y="150">✓ NARROW &amp; DEEP (YOUR IDEA)</text>
+    <rect x="220" y="168" width="280" height="68" rx="10" fill="#FFE45E" stroke="#0F172A" stroke-width="2"/>
+    <text class="bt b" x="360" y="210" text-anchor="middle">1. Concrete example</text>
+    <line x1="360" y1="236" x2="360" y2="262" stroke="#0F172A" stroke-width="3" marker-end="url(#mex)"/>
+    <rect x="220" y="268" width="280" height="62" rx="10" fill="#2F54EB"/>
+    <text class="bt b" x="360" y="307" text-anchor="middle" style="fill:#FFFFFF">2. Intuition</text>
+    <line x1="360" y1="330" x2="360" y2="356" stroke="#0F172A" stroke-width="3" marker-end="url(#mex)"/>
+    <rect x="220" y="362" width="280" height="58" rx="10" fill="#0B1120"/>
+    <text class="bt b" x="360" y="399" text-anchor="middle" style="fill:#FFE45E">3. Generalize</text>
+    <text class="note" x="108" y="294" text-anchor="middle">keep the</text>
+    <text class="note" x="108" y="330" text-anchor="middle">example</text>
+    <path d="M168 258 Q192 214 212 206" fill="none" stroke="#2F54EB" stroke-width="2.5" stroke-dasharray="5 4"/>
+  </svg></div>`,
+
+  /* Conceptual attention drift + verbal signposts (zero fake axes or timestamps) */
+  signpost: () => `<div class="vis-card fill" style="padding:1.1cqw"><svg class="fit" viewBox="0 0 720 460">
+    <text class="lbl" x="24" y="34">AUDIENCE ATTENTION · SIGNPOSTS PULL THEM BACK</text>
+    <rect x="26" y="64" width="188" height="66" rx="10" fill="#FFE45E" stroke="#0F172A" stroke-width="2"/>
+    <text class="mono sm" x="120" y="90" text-anchor="middle" style="fill:#0F172A;font-weight:700">SIGNPOST 1</text>
+    <text class="bt sm b" x="120" y="118" text-anchor="middle">Core promise</text>
+    <rect x="266" y="64" width="188" height="66" rx="10" fill="#2F54EB"/>
+    <text class="mono sm" x="360" y="90" text-anchor="middle" style="fill:#FFE45E;font-weight:700">SIGNPOST 2</text>
+    <text class="bt sm b" x="360" y="118" text-anchor="middle" style="fill:#FFFFFF">Fresh example</text>
+    <rect x="506" y="64" width="188" height="66" rx="10" fill="#0B1120"/>
+    <text class="mono sm" x="600" y="90" text-anchor="middle" style="fill:#FFE45E;font-weight:700">SIGNPOST 3</text>
+    <text class="bt sm b" x="600" y="118" text-anchor="middle" style="fill:#FFFFFF">Key takeaway</text>
+    <line x1="120" y1="130" x2="120" y2="168" stroke="#0F172A" stroke-width="2.5" stroke-dasharray="4 4"/>
+    <line x1="360" y1="130" x2="360" y2="168" stroke="#2F54EB" stroke-width="2.5" stroke-dasharray="4 4"/>
+    <line x1="600" y1="130" x2="600" y2="168" stroke="#0B1120" stroke-width="2.5" stroke-dasharray="4 4"/>
+    <path d="M44 238 C68 238 86 178 120 178" fill="none" stroke="#2F54EB" stroke-width="5" stroke-linecap="round"/>
+    <path d="M120 178 C166 178 196 292 240 292" fill="none" stroke="#94A3B8" stroke-width="4" stroke-dasharray="8 6" stroke-linecap="round"/>
+    <path d="M240 292 C284 292 314 178 360 178" fill="none" stroke="#2F54EB" stroke-width="5" stroke-linecap="round"/>
+    <path d="M360 178 C406 178 436 292 480 292" fill="none" stroke="#94A3B8" stroke-width="4" stroke-dasharray="8 6" stroke-linecap="round"/>
+    <path d="M480 292 C524 292 554 178 600 178" fill="none" stroke="#2F54EB" stroke-width="5" stroke-linecap="round"/>
+    <path d="M600 178 C636 178 656 200 680 206" fill="none" stroke="#2F54EB" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="120" cy="178" r="10" fill="#FFE45E" stroke="#0F172A" stroke-width="3"/>
+    <circle cx="360" cy="178" r="10" fill="#2F54EB" stroke="#FFFFFF" stroke-width="3"/>
+    <circle cx="600" cy="178" r="10" fill="#0B1120" stroke="#FFE45E" stroke-width="3"/>
+    <text class="mono sm" x="240" y="330" text-anchor="middle">attention drifts</text>
+    <text class="mono sm" x="480" y="330" text-anchor="middle">attention drifts</text>
+    <text class="note" x="360" y="414" text-anchor="middle">same core idea · 3 fresh angles</text>
+  </svg></div>`,
+
+  record: () => `<div class="vis-card art contain"><img src="img/record.jpg" alt="Speaker rehearsing out loud with a clicker in front of a phone camera on a tripod"><div class="art-cap">TIMED RUN · AUDIO PASS · MUTE PASS</div></div>`,
+
+  outsider: () => `<div class="vis-card art contain"><img src="img/outsider.jpg" alt="Speaker practicing with a friend outside their field"><div class="art-cap">FRESH EARS SPOT HIDDEN JARGON</div></div>`,
+
+  arrive: () => `<div class="vis-card art contain"><img src="img/arrive.jpg" alt="Speaker testing slides and clicker in an empty room"><div class="art-cap">TECH · ROOM · BACKUP PDF</div></div>`,
+
+  /* Qualitative bars — zero invented percentages */
+  gauge: () => `<div class="vis-card" style="padding:2cqw;gap:1.35cqw">
+    <span class="ck">Illusion of transparency</span>
+    <div class="meters">
+      <div class="meter">
+        <div class="top"><span class="ck bad">What you feel inside</span><span class="lvl">High</span></div>
+        <div class="track"><div class="fill" style="width:86%;background:var(--bad)"></div></div>
+        <div style="font:400 1.38cqw var(--body);color:var(--slate)">Racing heart, dry mouth, skipped a word</div>
+      </div>
+      <div class="meter">
+        <div class="top"><span class="ck good">What the room sees</span><span class="lvl">Much lower</span></div>
+        <div class="track"><div class="fill" style="width:28%;background:var(--good)"></div></div>
+        <div style="font:400 1.38cqw var(--body);color:var(--slate)">A prepared speaker sharing their work</div>
+      </div>
+    </div>
+  </div>`,
+
+  excited: () => `<div class="vis-card fill" style="padding:1.1cqw"><svg class="fit" viewBox="0 0 720 460">
+    <defs>
+      <marker id="mg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9z" fill="#2F54EB"/></marker>
+      <marker id="mb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9z" fill="#E5484D"/></marker>
+    </defs>
+    <line x1="360" y1="46" x2="360" y2="412" stroke="#CBD5E1" stroke-width="1.6"/>
+    <line x1="32" y1="234" x2="688" y2="234" stroke="#CBD5E1" stroke-width="1.6"/>
+    <text class="lbl" x="360" y="30" text-anchor="middle">HIGH ENERGY</text>
+    <text class="lbl" x="360" y="444" text-anchor="middle">LOW ENERGY</text>
+    <rect x="46" y="76" width="234" height="110" rx="10" fill="#FFFFFF" stroke="rgba(229,72,77,.42)" stroke-width="1.8"/>
+    <text class="disp" x="163" y="124" text-anchor="middle">Anxiety</text>
+    <text class="bt sm dim" x="163" y="160" text-anchor="middle">fast pulse · alert</text>
+    <rect x="440" y="280" width="234" height="100" rx="10" fill="#F3F5F8" stroke="#CBD5E1"/>
+    <text class="disp" x="557" y="328" text-anchor="middle" style="fill:#64748B">Calm</text>
+    <text class="bt sm dim" x="557" y="360" text-anchor="middle">far away</text>
+    <path d="M280 180 Q356 238 434 300" fill="none" stroke="#E5484D" stroke-width="2.6" stroke-dasharray="7 6" marker-end="url(#mb)"/>
+    <rect x="208" y="254" width="118" height="30" rx="6" fill="#FFFFFF"/>
+    <text class="mono sm" x="267" y="275" text-anchor="middle" style="fill:#E5484D">hard jump</text>
+    <rect x="440" y="76" width="234" height="110" rx="10" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.2"/>
+    <rect x="468" y="96" width="178" height="32" rx="4" fill="#FFE45E" opacity=".7"/>
+    <text class="disp" x="557" y="124" text-anchor="middle">Excitement</text>
+    <text class="bt sm dim" x="557" y="160" text-anchor="middle">same energy</text>
+    <path d="M286 130 L430 130" fill="none" stroke="#2F54EB" stroke-width="3.6" marker-end="url(#mg)"/>
+    <rect x="296" y="46" width="128" height="38" rx="6" fill="#FFFFFF"/>
+    <text class="note" x="360" y="74" text-anchor="middle">tiny shift</text>
+  </svg></div>`,
+
+  /* Clean physiological breath cycle — no unverified alveoli/vagus claims */
+  breathe: () => `<div class="vis-card fill" style="padding:1.1cqw"><svg class="fit" viewBox="0 0 720 460">
+    <defs><linearGradient id="sa" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2F54EB" stop-opacity=".16"/><stop offset="100%" stop-color="#2F54EB" stop-opacity="0"/></linearGradient></defs>
+    <text class="lbl cob" x="24" y="34">LONGER EXHALE · 4–4–6/8 OR CYCLIC SIGH</text>
+    <line x1="34" y1="352" x2="686" y2="352" stroke="#94A3B8" stroke-width="1.6"/>
+    <path d="M48 352 C110 352 152 178 222 178 C252 178 268 104 304 104 C396 104 494 352 670 352 Z" fill="url(#sa)"/>
+    <path d="M48 352 C110 352 152 178 222 178" fill="none" stroke="#2F54EB" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M222 178 C252 178 268 104 304 104" fill="none" stroke="#0F172A" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M304 104 C396 104 494 352 670 352" fill="none" stroke="#2F54EB" stroke-width="5.5" stroke-linecap="round"/>
+    <circle cx="222" cy="178" r="8" fill="#FFFFFF" stroke="#2F54EB" stroke-width="3.5"/>
+    <circle cx="304" cy="104" r="9" fill="#FFE45E" stroke="#0F172A" stroke-width="3"/>
+    <circle cx="670" cy="352" r="8" fill="#FFFFFF" stroke="#2F54EB" stroke-width="3.5"/>
+    <text class="bt b" x="228" y="318" text-anchor="middle" style="fill:#2F54EB">1. Inhale (4s)</text>
+    <text class="bt b" x="348" y="88" text-anchor="start">2. Hold / top-off</text>
+    <text class="bt b" x="594" y="176" text-anchor="middle" style="fill:#2F54EB">3. Long exhale</text>
+    <text class="mono sm" x="594" y="204" text-anchor="middle" style="fill:#2F54EB">6–8s · slows pulse</text>
+    <text class="note" x="360" y="424" text-anchor="middle">2–3 quiet cycles before you step up</text>
+  </svg></div>`,
+
+  bigposture: () => `<div class="vis-card art contain"><img src="img/bigposture.jpg" alt="Phone hunch compared with tall open posture"><div class="art-cap">2 MIN BEFORE · OPEN CHEST · SHAKE IT OUT</div></div>`,
+
+  meet: () => `<div class="vis-card fill" style="padding:1.2cqw"><svg class="fit" viewBox="0 0 720 460">
+    <text class="lbl" x="24" y="34">2 MINUTES BEFORE THE SESSION</text>
+    <rect x="24" y="60" width="302" height="354" rx="10" fill="#F3F5F8" stroke="#DCE2E8"/>
+    <text class="lbl" x="175" y="96" text-anchor="middle">STRANGERS</text>
+    ${Array.from({length:20},(_,i)=>`<circle cx="${62+(i%5)*56}" cy="${144+Math.floor(i/5)*58}" r="13.5" fill="#D3D9E1"/>`).join("")}
+    <text class="mono sm" x="175" y="394" text-anchor="middle">feels like an exam</text>
+    <text class="disp" x="360" y="246" text-anchor="middle" style="fill:#2F54EB">→</text>
+    <rect x="394" y="60" width="302" height="354" rx="10" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.6"/>
+    <text class="lbl cob" x="545" y="96" text-anchor="middle">PEOPLE YOU MET</text>
+    ${Array.from({length:20},(_,i)=>{const f=[1,3,11].includes(i),cx=432+(i%5)*56,cy=144+Math.floor(i/5)*58;return `${f?`<circle cx="${cx}" cy="${cy}" r="23" fill="rgba(250,212,40,.65)"/>`:""}<circle cx="${cx}" cy="${cy}" r="${f?14:12}" fill="${f?"#2F54EB":"#CBD5E1"}"/>`;}).join("")}
+    <text class="mono sm" x="545" y="394" text-anchor="middle" style="fill:#0F172A">feels like a talk</text>
+  </svg></div>`,
+
+  /* Visual takeoff / waypoints / landing runway diagram */
+  runway: () => `<div class="vis-card fill" style="padding:1.1cqw"><svg class="fit" viewBox="0 0 720 460">
+    <text class="lbl" x="24" y="34">FLIGHT PATH · WHAT TO MEMORIZE</text>
+    <path d="M40 310 L200 310 Q260 310 296 174 Q360 120 424 174 Q460 310 520 310 L680 310" fill="none" stroke="#CBD5E1" stroke-width="18" stroke-linecap="round"/>
+    <line x1="40" y1="310" x2="210" y2="310" stroke="#FFE45E" stroke-width="14" stroke-linecap="round"/>
+    <line x1="40" y1="310" x2="210" y2="310" stroke="#0F172A" stroke-width="2" stroke-dasharray="10 8"/>
+    <path d="M210 310 Q266 300 300 174 Q360 120 420 174 Q454 300 510 310" fill="none" stroke="#2F54EB" stroke-width="5" stroke-dasharray="10 8"/>
+    <line x1="510" y1="310" x2="680" y2="310" stroke="#2F54EB" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="304" cy="172" r="10" fill="#FFFFFF" stroke="#2F54EB" stroke-width="3.5"/>
+    <circle cx="360" cy="146" r="10" fill="#FFFFFF" stroke="#2F54EB" stroke-width="3.5"/>
+    <circle cx="416" cy="172" r="10" fill="#FFFFFF" stroke="#2F54EB" stroke-width="3.5"/>
+    <rect x="34" y="218" width="176" height="62" rx="8" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8"/>
+    <text class="mono sm" x="122" y="242" text-anchor="middle" style="fill:#0F172A;font-weight:700">OPENING</text>
+    <text class="bt sm" x="122" y="268" text-anchor="middle">Word for word</text>
+    <text class="mono sm" x="360" y="92" text-anchor="middle" style="fill:#2F54EB;font-weight:700">MIDDLE · SLIDE CUES ONLY</text>
+    <rect x="510" y="218" width="176" height="62" rx="8" fill="#FFFFFF" stroke="#2F54EB" stroke-width="1.8"/>
+    <text class="mono sm" x="598" y="242" text-anchor="middle" style="fill:#2F54EB;font-weight:700">CLOSING</text>
+    <text class="bt sm" x="598" y="268" text-anchor="middle">Exact last line</text>
+    <text class="note" x="360" y="408" text-anchor="middle">know the route, not the script</text>
+  </svg></div>`,
+
+  blank: () => `<div class="vis-card fill" style="padding:1.1cqw"><svg class="fit" viewBox="0 0 720 460">
+    <defs><marker id="mbl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9z" fill="#2F54EB"/></marker>
+    <marker id="mblg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9z" fill="#2F54EB"/></marker></defs>
+    <text class="lbl" x="24" y="34">RECOVERY LOOP</text>
+    <rect x="36" y="182" width="132" height="72" rx="10" fill="#F3F5F8" stroke="#94A3B8" stroke-width="1.8"/>
+    <text class="bt sm b" x="102" y="226" text-anchor="middle">Point 1</text>
+    <line x1="168" y1="218" x2="206" y2="218" stroke="#94A3B8" stroke-width="3"/>
+    <rect x="210" y="182" width="144" height="72" rx="10" fill="#FFE45E" stroke="#0F172A" stroke-width="2.2"/>
+    <text class="bt sm b" x="282" y="226" text-anchor="middle">Point 2</text>
+    <line x1="354" y1="218" x2="394" y2="218" stroke="#94A3B8" stroke-width="3" stroke-dasharray="6 5"/>
+    <circle cx="436" cy="218" r="38" fill="rgba(229,72,77,.12)" stroke="#E5484D" stroke-width="2.2" stroke-dasharray="6 5"/>
+    <text class="disp" x="436" y="232" text-anchor="middle" style="fill:#E5484D">?</text>
+    <text class="mono sm" x="436" y="282" text-anchor="middle" style="fill:#E5484D">PAUSE</text>
+    <rect x="546" y="182" width="140" height="72" rx="10" fill="#2F54EB"/>
+    <text class="bt sm b" x="616" y="226" text-anchor="middle" style="fill:#FFFFFF">Point 3</text>
+    <path d="M424 180 C406 86 300 86 286 172" fill="none" stroke="#2F54EB" stroke-width="3.6" marker-end="url(#mbl)"/>
+    <rect x="256" y="64" width="196" height="36" rx="18" fill="#2F54EB"/>
+    <text class="mono sm" x="354" y="88" text-anchor="middle" style="fill:#FFFFFF;font-weight:600">REPEAT POINT 2</text>
+    <path d="M294 256 C356 356 544 356 604 264" fill="none" stroke="#2F54EB" stroke-width="3.6" marker-end="url(#mblg)"/>
+    <text class="note" x="454" y="388" text-anchor="middle">“As I was saying…”</text>
+  </svg></div>`,
+
+  settle: () => `<div class="seq">
+    <div class="st"><span class="ck">01</span>
+      <svg class="seq-ico" viewBox="0 0 180 96"><rect x="52" y="22" width="24" height="52" rx="12" fill="#0F172A"/><rect x="104" y="22" width="24" height="52" rx="12" fill="#0F172A"/><line x1="28" y1="82" x2="152" y2="82" stroke="#2F54EB" stroke-width="3" stroke-linecap="round"/></svg>
+      <b>Stand</b><p>Walk to your spot and stop.</p>
+    </div>
+    <div class="ar">→</div>
+    <div class="st hi"><span class="ck">02 · Crucial</span>
+      <svg class="seq-ico" viewBox="0 0 180 96"><circle cx="90" cy="48" r="32" fill="#FFE45E" stroke="#0F172A" stroke-width="2.5"/><text class="mono" x="90" y="55" text-anchor="middle" style="fill:#0F172A;font-weight:700">2–3s</text></svg>
+      <b>Settle</b><p>Hold <strong>2–3 quiet seconds.</strong></p>
+    </div>
+    <div class="ar">→</div>
+    <div class="st"><span class="ck">03</span>
+      <svg class="seq-ico" viewBox="0 0 180 96"><circle cx="90" cy="48" r="30" fill="#EEF2F7" stroke="#2F54EB" stroke-width="2.5"/><circle cx="79" cy="41" r="3.5" fill="#0F172A"/><circle cx="101" cy="41" r="3.5" fill="#0F172A"/><path d="M75 55 Q90 68 105 55" fill="none" stroke="#2F54EB" stroke-width="3.5" stroke-linecap="round"/></svg>
+      <b>Smile</b><p>Warms your voice before word one.</p>
+    </div>
+    <div class="ar">→</div>
+    <div class="st"><span class="ck">04</span>
+      <svg class="seq-ico" viewBox="0 0 180 96">${[24,42,60,48,66,52,32].map((h,i)=>`<rect x="${34+i*17}" y="${48-h/2}" width="9" height="${h}" rx="4.5" fill="${i===2||i===4?"#2F54EB":"#0F172A"}"/>`).join("")}</svg>
+      <b>Speak</b><p>Deliver line one slowly.</p>
+    </div>
+  </div>`,
+
+  promise: () => `<div class="g2">
+    <div class="scard"><span class="pill bad">Avoid</span><b>Generic outline</b>
+      <div class="mockup"><div class="mockup-bar"><i></i><i></i><i></i><span>SLIDE 02</span></div><div class="mockup-body" style="background:#F3F5F8"><div style="font:400 2.2cqw var(--display);color:#64748B">Agenda</div><div style="font:400 1.35cqw/1.55 var(--body);color:#64748B">1. Introduction<br>2. Background<br>3. Details &amp; Q&amp;A</div></div></div>
+      <p>Wastes peak attention.</p>
+    </div>
+    <div class="scard" data-step="1"><span class="pill good">Do this</span><b>Empowerment promise</b>
+      <div class="mockup" style="border-color:rgba(47,84,235,.35)"><div class="mockup-bar" style="background:#0B1120"><i></i><i></i><i></i><span style="color:#FFE45E">MINUTE ONE</span></div><div class="mockup-body" style="background:#0B1120;color:#FFFFFF"><div style="font:400 1.65cqw/1.38 var(--display)">"In 5 minutes, see how to cut onboarding time <span style="color:#FFE45E">70%</span>."</div></div></div>
+      <p>State what they leave knowing.</p>
+    </div>
+  </div>`,
+
+  apologize: () => `<div class="swaps">
+    <div class="swap"><div class="say bad"><span class="ck bad">Skip · Tiny table</span><p>"Sorry, you can't read this…"</p></div><div class="ar"><span>→</span></div><div class="say good"><span class="ck good">Direct them</span><p>"Bottom row: costs drop <strong>3×</strong>."</p></div></div>
+    <div class="swap"><div class="say bad"><span class="ck bad">Skip · Unfinished</span><p>"Sorry, I ran out of time…"</p></div><div class="ar"><span>→</span></div><div class="say good"><span class="ck good">Frame next step</span><p>"Next up: our Q3 rollout."</p></div></div>
+    <div class="swap"><div class="say bad"><span class="ck bad">Skip · Nerves</span><p>"Sorry, I'm super nervous…"</p></div><div class="ar"><span>→</span></div><div class="say good"><span class="ck good">Just begin</span><p>One quiet breath → sentence one.</p></div></div>
+  </div>`,
+
+  warmup: () => `<div class="vis-card art contain"><img src="img/warmup.jpg" alt="Vocal warmups: lip trills, lion face, and neck hum"><div class="art-cap">LIP TRILLS · LION / LEMON · HUM</div></div>`,
+
+  pace: () => `<div class="vis-card fill" style="padding:1.2cqw"><svg class="fit" viewBox="0 0 720 460">
+    <text class="lbl" x="24" y="34">WORDS PER MINUTE (WPM)</text>
+    <rect x="44" y="226" width="632" height="24" rx="12" fill="#DCE2E8"/>
+    <rect x="150" y="218" width="210" height="40" rx="20" fill="#2F54EB"/>
+    <rect x="468" y="226" width="208" height="24" rx="12" fill="rgba(229,72,77,.22)"/>
+    <text class="mono" x="150" y="294" text-anchor="middle" style="fill:#2F54EB;font-weight:600">120</text>
+    <text class="mono" x="360" y="294" text-anchor="middle" style="fill:#2F54EB;font-weight:600">160</text>
+    <text class="mono" x="542" y="294" text-anchor="middle" style="fill:#E5484D;font-weight:600">195+</text>
+    <text class="bt b" x="255" y="148" text-anchor="middle" style="fill:#2F54EB">Toastmasters zone</text>
+    <text class="mono sm" x="255" y="176" text-anchor="middle" style="fill:#2F54EB">120–160 wpm</text>
+    <line x1="255" y1="188" x2="255" y2="218" stroke="#2F54EB" stroke-width="2.5"/>
+    <circle cx="542" cy="238" r="13" fill="#E5484D"/><circle cx="542" cy="238" r="5" fill="#FFFFFF"/>
+    <line x1="542" y1="220" x2="542" y2="176" stroke="#E5484D" stroke-width="2.5"/>
+    <text class="bt b" x="542" y="148" text-anchor="middle" style="fill:#E5484D">Nervous pace</text>
+    <text class="note" x="360" y="394" text-anchor="middle">rehearse ~1/3 slower than feels natural</text>
+  </svg></div>`,
+
+  micropause: () => `<div class="vis-card" style="padding:1.8cqw 2cqw;gap:1.2cqw">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="ck">Pause before &amp; after</span>
+      <span class="hand-note sm">let it land</span>
+    </div>
+    <svg viewBox="0 0 680 230" style="width:100%;height:auto">
+      ${[22,38,30,48,34,44,28,46,32,40,26,38].map((h,i)=>`<rect x="${14+i*16}" y="${124-h/2}" width="9.5" height="${h}" rx="4.5" fill="#94A3B8"/>`).join("")}
+      <line x1="216" y1="124" x2="306" y2="124" stroke="#2F54EB" stroke-width="3.5" stroke-dasharray="6 6"/>
+      ${[58,76,68,82,72,62,74].map((h,i)=>`<rect x="${322+i*16}" y="${124-h/2}" width="10" height="${h}" rx="5" fill="#2F54EB"/>`).join("")}
+      <line x1="450" y1="124" x2="562" y2="124" stroke="#2F54EB" stroke-width="3.5" stroke-dasharray="6 6"/>
+      ${[26,36,28,40,24].map((h,i)=>`<rect x="${578+i*16}" y="${124-h/2}" width="9.5" height="${h}" rx="4.5" fill="#94A3B8"/>`).join("")}
+      <text class="mono sm" x="252" y="42" text-anchor="middle" style="fill:#2F54EB;font-weight:600">0.8s beat</text>
+      <rect x="316" y="18" width="128" height="36" rx="18" fill="#FFE45E" stroke="#0F172A" stroke-width="1.5"/><text class="mono sm" x="380" y="42" text-anchor="middle" style="fill:#0F172A;font-weight:600">KEY WORD</text>
+      <text class="mono sm" x="508" y="42" text-anchor="middle" style="fill:#2F54EB;font-weight:600">2s pause</text>
+      <text class="bt sm dim" x="112" y="208" text-anchor="middle">"We cut costs…"</text>
+      <text class="bt b" x="380" y="208" text-anchor="middle" style="fill:#2F54EB">"in half."</text>
+      <text class="bt sm dim" x="614" y="208" text-anchor="middle">next point</text>
+    </svg>
+  </div>`,
+
+  daw: () => `<div class="daw-stack">
+    <div class="daw-card">
+      <div class="daw-hd"><span class="pill bad">Fillers = searching</span><span class="ck dim">Continuous noise</span></div>
+      <div class="daw-quote">"So, <span class="fill">um</span>, we tested with 500 users, <span class="fill">and uh</span>, basically it, <span class="fill">you know</span>, doubled retention."</div>
+      <svg class="daw-wave" viewBox="0 0 1320 74" preserveAspectRatio="none">${waveBars(105,1320,i=>{const f=(i>=7&&i<=13)||(i>=38&&i<=45)||(i>=68&&i<=75);return{h:Math.min(62,amp(i)*(f?1.1:.85)),fill:f?"#E5484D":"#94A3B8",op:f?1:.65};})}</svg>
+    </div>
+    <div class="daw-card" data-step="1">
+      <div class="daw-hd"><span class="pill good">Silence = thinking</span><span class="ck good">Up to 2s goes unnoticed</span></div>
+      <div class="daw-quote"><strong>"We tested with 500 users.</strong> <span class="gap">1.5s</span> <strong>It doubled retention in two weeks."</strong></div>
+      <svg class="daw-wave" viewBox="0 0 1320 74" preserveAspectRatio="none">${waveBars(105,1320,i=>(i>=42&&i<=58)?{h:4,fill:"#2F54EB",op:.45}:{h:Math.min(64,amp(i+4)*(i>58?1.12:.92)),fill:i>58?"#2F54EB":"#0F172A",op:.9})}</svg>
+    </div>
+    <div style="background:var(--sheet);border:1px solid var(--grid-major);border-left:.35cqw solid var(--cobalt);border-radius:var(--radius);padding:.85cqw 1.4cqw;font:500 1.28cqw var(--body);color:var(--ink)"><span style="font:600 1.1cqw var(--mono);color:var(--cobalt);letter-spacing:.08em;text-transform:uppercase;margin-right:.7cqw">Ah-Counter tip</span>Have a friend count your fillers in rehearsal — <strong>most hit at slide transitions.</strong></div>
+  </div>`,
+
+  levers: () => `<div class="g4">
+    <div class="scard"><span class="ck">Dial 01</span><b>Volume</b><svg class="mini-viz" viewBox="0 0 260 148"><g transform="translate(22,12)"><rect x="6" y="54" width="20" height="44" rx="4" fill="#CBD5E1"/><rect x="38" y="30" width="20" height="68" rx="4" fill="#2F54EB"/><rect x="70" y="14" width="20" height="84" rx="4" fill="#2F54EB"/><rect x="102" y="76" width="20" height="22" rx="4" fill="#FFE45E" stroke="#0F172A" stroke-width="1.5"/><rect x="134" y="24" width="20" height="74" rx="4" fill="#0F172A"/><rect x="166" y="42" width="20" height="56" rx="4" fill="#64748B"/><rect x="198" y="36" width="20" height="62" rx="4" fill="#2F54EB"/></g><text class="mono sm" x="130" y="138" text-anchor="middle">aim for back row</text></svg><p>Project to the <strong>back row</strong>; go soft to draw in.</p></div>
+    <div class="scard"><span class="ck">Dial 02</span><b>Pitch</b><svg class="mini-viz" viewBox="0 0 260 148"><line x1="20" y1="74" x2="240" y2="74" stroke="#DCE2E8" stroke-dasharray="5 5"/><path d="M22 82 C65 26 105 104 146 42 C182 32 206 96 238 106" fill="none" stroke="#2F54EB" stroke-width="4" stroke-linecap="round"/><circle cx="238" cy="106" r="6" fill="#0F172A"/><text class="mono sm" x="130" y="138" text-anchor="middle">drop at the end ↓</text></svg><p>Drop pitch down on claims — no uptalk.</p></div>
+    <div class="scard"><span class="ck">Dial 03</span><b>Pace</b><svg class="mini-viz" viewBox="0 0 260 148"><rect x="24" y="48" width="12" height="40" rx="3" fill="#94A3B8"/><rect x="42" y="48" width="12" height="40" rx="3" fill="#94A3B8"/><rect x="60" y="48" width="12" height="40" rx="3" fill="#94A3B8"/><rect x="78" y="48" width="12" height="40" rx="3" fill="#94A3B8"/><rect x="112" y="42" width="32" height="52" rx="5" fill="#2F54EB"/><rect x="156" y="42" width="32" height="52" rx="5" fill="#2F54EB"/><rect x="200" y="42" width="32" height="52" rx="5" fill="#0F172A"/><text class="mono sm" x="130" y="136" text-anchor="middle">slow on key points</text></svg><p>Brisk on setup; slow on numbers.</p></div>
+    <div class="scard"><span class="ck">Dial 04</span><b>Pause</b><svg class="mini-viz" viewBox="0 0 260 148"><rect x="24" y="54" width="66" height="32" rx="6" fill="#0F172A"/><rect x="102" y="38" width="56" height="64" rx="8" fill="#FFE45E" stroke="#0F172A" stroke-width="1.5"/><rect x="170" y="54" width="66" height="32" rx="6" fill="#2F54EB"/><text class="mono" x="130" y="77" text-anchor="middle" style="font-weight:600">2s</text><text class="mono sm" x="130" y="136" text-anchor="middle">mark your script</text></svg><p>Mark <strong>[BOLD]</strong>, <strong>[SOFT]</strong>, <strong>[PAUSE]</strong>.</p></div>
+  </div>`,
+
+  enthusiasm: () => `<div class="vis-card dark qmon" style="gap:1.1cqw">
+    <svg viewBox="0 0 560 110" style="width:100%;height:auto">
+      <circle cx="88" cy="56" r="28" fill="#FFE45E"/>
+      <text class="mono sm" x="88" y="62" text-anchor="middle" style="fill:#0B1120;font-weight:700">YOU</text>
+      <path d="M126 56 Q168 24 210 56 M126 56 Q168 88 210 56 M126 56 L210 56" fill="none" stroke="#FFE45E" stroke-width="2.5" stroke-dasharray="5 5"/>
+      ${Array.from({length:12},(_,i)=>{const r=Math.floor(i/4),c=i%4,cx=268+c*74,cy=24+r*32,lit=(c<3);return`${lit?`<circle cx="${cx}" cy="${cy}" r="14" fill="rgba(250,212,40,.24)"/>`:""}<circle cx="${cx}" cy="${cy}" r="8" fill="${lit?"#FFE45E":"#475569"}"/>`;}).join("")}
+    </svg>
+    <blockquote>"Don't orate.<br><em>Just be you.</em>"</blockquote>
+    <div class="who"><b>Chris Anderson</b> · Head of TED (HBR 2013)</div>
+  </div>`,
+
+  strikezone: () => `<div class="vis-card art contain"><img src="img/strike_zone.jpg" alt="Speaker gesturing inside chest-to-waist area"><div class="art-cap">WAIST TO SHOULDERS · OPEN PALMS · ON THE VERB</div></div>`,
+
+  habits: () => `<div class="g4">
+    <div class="scard"><span class="pill bad">Avoid</span><b>Fig leaf</b><div class="thumb"><img src="img/habit_1.jpg" alt="Hands clasped low"></div><p>Hands clasped low look defensive.</p></div>
+    <div class="scard"><span class="pill bad">Avoid</span><b>Washing machine</b><div class="thumb"><img src="img/habit_2.jpg" alt="Hands circling in front"></div><p>Hands circling while searching for words.</p></div>
+    <div class="scard"><span class="pill bad">Avoid</span><b>Lectern grip</b><div class="thumb"><img src="img/habit_3.jpg" alt="Gripping podium"></div><p>Clinging to the podium locks your torso.</p></div>
+    <div class="scard"><span class="pill good">Do this</span><b>At your sides</b><div class="thumb"><img src="img/habit_4.jpg" alt="Relaxed neutral posture"></div><p>Feels odd — looks completely relaxed.</p></div>
+  </div>`,
+
+  laser: () => `<div class="g2">
+    <div class="split"><div class="s-img"><img src="img/laser_bad.jpg" alt="Shaky red laser pointer"><span class="pill bad">Avoid · Laser</span></div><div class="s-body"><b>You turn away &amp; lose them</b><p>Shakes in the air and vanishes on recordings.</p></div></div>
+    <div class="split" data-step="1"><div class="s-img"><img src="img/laser_good.jpg" alt="Slide-native highlight"><span class="pill good">Do this · On slide</span></div><div class="s-body"><b>Put the arrow on the slide</b><p>Number it and say <strong>"look at arrow one."</strong></p></div></div>
+  </div>`,
+
+  zones: () => `<div class="vis-card fill" style="padding:1.2cqw"><svg class="fit" viewBox="0 0 720 460">
+    <text class="lbl" x="24" y="34">6-ZONE COVERAGE · 4–5s EACH · NO SWEEPING</text>
+    <rect x="30" y="58" width="660" height="314" rx="10" fill="#F3F5F8" stroke="#D3D9E1" stroke-dasharray="6 6"/>
+    <line x1="250" y1="58" x2="250" y2="372" stroke="#D3D9E1" stroke-dasharray="6 6"/>
+    <line x1="470" y1="58" x2="470" y2="372" stroke="#D3D9E1" stroke-dasharray="6 6"/>
+    <line x1="30" y1="215" x2="690" y2="215" stroke="#D3D9E1" stroke-dasharray="6 6"/>
+    <text class="mono sm" x="140" y="84" text-anchor="middle">BACK L</text><text class="mono sm" x="360" y="84" text-anchor="middle">BACK C</text><text class="mono sm" x="580" y="84" text-anchor="middle">BACK R</text>
+    <text class="mono sm" x="140" y="356" text-anchor="middle">FRONT L</text><text class="mono sm" x="360" y="356" text-anchor="middle">FRONT C</text><text class="mono sm" x="580" y="356" text-anchor="middle">FRONT R</text>
+    ${Array.from({length:36},(_,i)=>{const r=Math.floor(i/9),c=i%9,on=["1,0","4,1","7,0","1,3","4,3","7,2"].includes(`${c},${r}`),cx=72+c*72,cy=120+r*66;return`${on?`<circle cx="${cx}" cy="${cy}" r="22" fill="rgba(250,212,40,.62)"/>`:""}<circle cx="${cx}" cy="${cy}" r="${on?11:8}" fill="${on?"#2F54EB":"#D3D9E1"}"/>`;}).join("")}
+    <text class="note" x="360" y="428" text-anchor="middle">start with the friendly faces</text>
+  </svg></div>`,
+
+  /* Removed unsourced "85% audience" */
+  screen: () => `<div class="vis-card art"><img src="img/stage_angle.jpg" alt="Speaker facing the audience openly"><div class="art-cap light">THE SCREEN IS NOT LISTENING</div></div>`,
+
+  walk: () => `<div class="seq">
+    <div class="st"><span class="ck">01</span>
+      <svg class="seq-ico" viewBox="0 0 180 96"><path d="M24 66 Q90 22 146 56" fill="none" stroke="#2F54EB" stroke-width="3.5" stroke-dasharray="7 6"/><circle cx="32" cy="64" r="7" fill="#94A3B8"/><circle cx="146" cy="56" r="10" fill="#2F54EB"/></svg>
+      <b>Walk</b><p>Move only for a new topic.</p>
+    </div>
+    <div class="ar">→</div>
+    <div class="st hi"><span class="ck">02 · Grounded</span>
+      <svg class="seq-ico" viewBox="0 0 180 96"><ellipse cx="90" cy="52" rx="54" ry="28" fill="rgba(250,212,40,.5)" stroke="#0F172A" stroke-width="2" stroke-dasharray="5 4"/><rect x="58" y="30" width="20" height="42" rx="10" fill="#0F172A"/><rect x="102" y="30" width="20" height="42" rx="10" fill="#0F172A"/></svg>
+      <b>Plant</b><p>50/50 weight, ground toes — no swaying.</p>
+    </div>
+    <div class="ar">→</div>
+    <div class="st"><span class="ck">03</span>
+      <svg class="seq-ico" viewBox="0 0 180 96"><circle cx="42" cy="50" r="12" fill="#0F172A"/><line x1="56" y1="50" x2="124" y2="50" stroke="#2F54EB" stroke-width="3" stroke-dasharray="5 4"/><circle cx="138" cy="50" r="18" fill="rgba(250,212,40,.65)"/><circle cx="138" cy="50" r="9" fill="#2F54EB"/></svg>
+      <b>Look</b><p>Connect with one listener.</p>
+    </div>
+    <div class="ar">→</div>
+    <div class="st"><span class="ck">04</span>
+      <svg class="seq-ico" viewBox="0 0 180 96">${[24,42,62,48,66,50,30].map((h,i)=>`<rect x="${34+i*17}" y="${48-h/2}" width="9" height="${h}" rx="4.5" fill="${i%2===0?"#2F54EB":"#0F172A"}"/>`).join("")}</svg>
+      <b>Speak</b><p>Deliver from stillness.</p>
+    </div>
+  </div>`,
+
+  /* Overhead stage map (drops unverified "Stage Triangle Method" name) */
+  triangle: () => `<div class="vis-card dark fill" style="padding:1.1cqw"><svg class="fit" viewBox="0 0 720 460">
+    <defs><marker id="mg2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9z" fill="#FFE45E"/></marker></defs>
+    <text class="lbl" x="24" y="34" style="fill:#94A3B8">STAGE MAP · OVERHEAD VIEW</text>
+    <rect x="160" y="54" width="400" height="8" rx="4" fill="#334155"/>
+    <text class="mono sm" x="360" y="86" text-anchor="middle" style="fill:#94A3B8">SCREEN</text>
+    <polygon points="360,144 148,308 572,308" fill="rgba(143,166,255,.16)" stroke="#8FA6FF" stroke-width="2" stroke-dasharray="8 6"/>
+    <circle cx="360" cy="144" r="24" fill="#FFE45E"/>
+    <text class="mono" x="360" y="151" text-anchor="middle" style="fill:#0B1120;font-weight:700">1</text>
+    <text class="bt sm b" x="400" y="148" style="fill:#FFFFFF">Center · Open &amp; Close</text>
+    <circle cx="148" cy="308" r="22" fill="#151E33" stroke="#8FA6FF" stroke-width="2.5"/><text class="mono" x="148" y="315" text-anchor="middle" style="fill:#FFFFFF">2</text>
+    <text class="bt sm b" x="148" y="358" text-anchor="middle" style="fill:#E2E8F0">Part 1</text>
+    <circle cx="572" cy="308" r="22" fill="#151E33" stroke="#8FA6FF" stroke-width="2.5"/><text class="mono" x="572" y="315" text-anchor="middle" style="fill:#FFFFFF">3</text>
+    <text class="bt sm b" x="572" y="358" text-anchor="middle" style="fill:#E2E8F0">Part 2</text>
+    <line x1="360" y1="176" x2="360" y2="356" stroke="#FFE45E" stroke-width="3.5" marker-end="url(#mg2)"/>
+    <text class="mono sm" x="360" y="400" text-anchor="middle" style="fill:#FFE45E">step closer for questions</text>
+    <text class="mono sm" x="360" y="444" text-anchor="middle" style="fill:#94A3B8">AUDIENCE</text>
+  </svg></div>`,
+
+  beside: () => `<div class="vis-card fill" style="padding:1.2cqw"><svg class="fit" viewBox="0 0 720 460">
+    <text class="lbl" x="24" y="34">SIGHTLINE GEOMETRY</text>
+    <rect x="24" y="58" width="320" height="370" rx="10" fill="#F3F5F8" stroke="#DCE2E8"/>
+    <text class="lbl bad" x="44" y="92">✕ TENNIS MATCH</text>
+    <rect x="44" y="118" width="150" height="14" rx="4" fill="#334155"/><text class="mono sm" x="119" y="156" text-anchor="middle">SLIDE</text>
+    <circle cx="290" cy="204" r="18" fill="#E5484D"/><text class="mono sm" x="290" y="176" text-anchor="middle" style="fill:#E5484D">YOU</text>
+    <path d="M184 348 L119 166 M184 348 L280 222" stroke="#E5484D" stroke-width="2.4" stroke-dasharray="6 5"/>
+    <circle cx="184" cy="360" r="14" fill="#94A3B8"/><text class="mono sm" x="184" y="402" text-anchor="middle">LISTENER</text>
+    <rect x="376" y="58" width="320" height="370" rx="10" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8"/>
+    <text class="lbl good" x="396" y="92">✓ ONE FRAME</text>
+    <rect x="412" y="118" width="166" height="14" rx="4" fill="#2F54EB"/><text class="mono sm" x="495" y="156" text-anchor="middle">SLIDE</text>
+    <polygon points="536,352 412,134 646,134" fill="rgba(250,212,40,.32)"/>
+    <circle cx="614" cy="176" r="22" fill="#2F54EB"/><text class="mono sm" x="614" y="182" text-anchor="middle" style="fill:#FFFFFF;font-weight:600">YOU</text>
+    <circle cx="536" cy="360" r="14" fill="#0F172A"/><text class="mono sm" x="536" y="402" text-anchor="middle" style="fill:#0F172A">ONE VIEW</text>
+  </svg></div>`,
+
+  /* Accurate Toastmasters Timer Role signals (no unverified "2 min left") */
+  lights: () => `<div class="vis-card" style="padding:1.9cqw;gap:1.3cqw">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="ck">Toastmasters Timer signals</span>
+      <span class="ck dim">Respect the slot</span>
+    </div>
+    <div class="lights-console">
+      <div class="lamp g"><div class="bulb"></div><b>Minimum</b><span>on track</span></div>
+      <div class="lamp y"><div class="bulb"></div><b>Midpoint</b><span>wrap up</span></div>
+      <div class="lamp r"><div class="bulb"></div><b>Maximum</b><span>stop now</span></div>
+    </div>
+    <div style="font:600 1.25cqw var(--mono);color:var(--ink);text-align:center">RUNNING LATE? <span style="color:var(--bad)">CUT SLIDES — NEVER RUSH</span></div>
+  </div>`,
+
+  q3: () => `<div class="vis-card fill" style="padding:1.1cqw"><svg class="fit" viewBox="0 0 720 460">
+    <text class="lbl" x="24" y="34">MAIN DECK + HIDDEN BACKUP SLIDES</text>
+    ${[0,1,2,3].map(i=>`<rect x="${28+i*74}" y="138" width="62" height="106" rx="6" fill="#F3F5F8" stroke="#CBD5E1" stroke-width="1.8"/><rect x="${38+i*74}" y="156" width="42" height="8" rx="2" fill="#94A3B8"/><rect x="${38+i*74}" y="176" width="42" height="44" rx="3" fill="#E2E7EC"/>`).join("")}
+    <rect x="324" y="128" width="76" height="126" rx="8" fill="#0B1120"/>
+    <text class="mono sm" x="362" y="182" text-anchor="middle" style="fill:#FFE45E;font-weight:700">END</text>
+    <text class="mono sm" x="362" y="208" text-anchor="middle" style="fill:#94A3B8">Q&amp;A</text>
+    <line x1="422" y1="86" x2="422" y2="306" stroke="#2F54EB" stroke-width="2.5" stroke-dasharray="7 6"/>
+    <text class="mono sm" x="562" y="108" text-anchor="middle" style="fill:#2F54EB;font-weight:700">1-CLICK BACKUPS</text>
+    ${["Q1","Q2","Q3"].map((q,i)=>`<rect x="${444+i*84}" y="138" width="74" height="106" rx="8" fill="#FFFFFF" stroke="#2F54EB" stroke-width="2.2"/><rect x="${454+i*84}" y="150" width="54" height="24" rx="4" fill="#FFE45E"/><text class="mono sm" x="${481+i*84}" y="168" text-anchor="middle" style="fill:#0F172A;font-weight:700">${q}</text><rect x="${456+i*84}" y="188" width="16" height="40" rx="2" fill="#CBD5E1"/><rect x="${478+i*84}" y="198" width="16" height="30" rx="2" fill="#2F54EB"/><rect x="${500+i*84}" y="182" width="8" height="46" rx="2" fill="#0F172A"/>`).join("")}
+    <text class="mono sm" x="176" y="284" text-anchor="middle">TALK SLIDES</text>
+    <text class="note" x="360" y="392" text-anchor="middle">“A question I often get…”</text>
+  </svg></div>`,
+
+  lprr: () => `<div class="seq">
+    <div class="st"><span class="ck">01</span>
+      <svg class="seq-ico" viewBox="0 0 180 96"><path d="M40 34 Q56 48 40 62 M58 24 Q80 48 58 72" fill="none" stroke="#2F54EB" stroke-width="3.5" stroke-linecap="round"/><circle cx="116" cy="48" r="22" fill="#EEF2F7" stroke="#0F172A" stroke-width="2.5"/><path d="M110 38 C122 38 124 54 114 58" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/></svg>
+      <b>Listen</b><p>Let them finish completely.</p>
+    </div>
+    <div class="ar">→</div>
+    <div class="st"><span class="ck">02</span>
+      <svg class="seq-ico" viewBox="0 0 180 96"><rect x="66" y="24" width="16" height="48" rx="4" fill="#0F172A"/><rect x="98" y="24" width="16" height="48" rx="4" fill="#0F172A"/></svg>
+      <b>Pause</b><p>Hold two quiet seconds.</p>
+    </div>
+    <div class="ar">→</div>
+    <div class="st hi"><span class="ck">03</span>
+      <svg class="seq-ico" viewBox="0 0 180 96"><circle cx="46" cy="48" r="14" fill="#FFE45E" stroke="#0F172A" stroke-width="2"/><path d="M70 36 Q84 48 70 60 M88 26 Q108 48 88 70 M106 18 Q132 48 106 78" fill="none" stroke="#2F54EB" stroke-width="3.2" stroke-linecap="round"/><circle cx="144" cy="30" r="6" fill="#94A3B8"/><circle cx="144" cy="48" r="6" fill="#2F54EB"/><circle cx="144" cy="66" r="6" fill="#94A3B8"/></svg>
+      <b>Repeat</b><p>So the whole room hears.</p>
+    </div>
+    <div class="ar">→</div>
+    <div class="st"><span class="ck">04</span>
+      <svg class="seq-ico" viewBox="0 0 180 96"><rect x="34" y="24" width="112" height="12" rx="6" fill="#0F172A"/><rect x="34" y="44" width="84" height="12" rx="6" fill="#2F54EB"/><rect x="34" y="64" width="60" height="12" rx="6" fill="#2F54EB"/></svg>
+      <b>Respond</b><p><strong>Point · reason · example.</strong></p>
+    </div>
+  </div>`,
+
+  idk: () => `<div class="vis-card fill" style="padding:1.1cqw"><svg class="fit" viewBox="0 0 720 460">
+    <defs>
+      <marker id="midg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9z" fill="#2F54EB"/></marker>
+      <marker id="midb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9z" fill="#E5484D"/></marker>
+    </defs>
+    <text class="lbl" x="24" y="34">AUDIENCE TRUST</text>
+    <circle cx="88" cy="224" r="34" fill="#FFE45E" stroke="#0F172A" stroke-width="2.2"/>
+    <text class="disp" x="88" y="236" text-anchor="middle">?</text>
+    <path d="M126 208 Q250 116 420 116" fill="none" stroke="#2F54EB" stroke-width="4.5" marker-end="url(#midg)"/>
+    <rect x="434" y="68" width="256" height="96" rx="10" fill="#FFFFFF" stroke="#2F54EB" stroke-width="2.2"/>
+    <text class="bt b" x="562" y="108" text-anchor="middle" style="fill:#2F54EB">“I'll find out”</text>
+    <text class="mono sm" x="562" y="140" text-anchor="middle" style="fill:#2F54EB">TRUST HOLDS ✓</text>
+    <path d="M126 240 Q250 332 420 332" fill="none" stroke="#E5484D" stroke-width="4" stroke-dasharray="8 6" marker-end="url(#midb)"/>
+    <rect x="434" y="284" width="256" height="96" rx="10" fill="rgba(229,72,77,.08)" stroke="#E5484D" stroke-width="1.8"/>
+    <text class="bt b" x="562" y="324" text-anchor="middle" style="fill:#E5484D">Bluffing / guessing</text>
+    <text class="mono sm" x="562" y="356" text-anchor="middle" style="fill:#E5484D">CREDIBILITY DROPS ✕</text>
+    <text class="note" x="240" y="130" text-anchor="middle">honest</text>
+  </svg></div>`,
+
+  lastslide: () => `<div style="display:grid;grid-template-rows:auto 1fr;gap:1.4cqw;width:100%">
+    <div class="vis-card" style="padding:1cqw 1.4cqw;gap:.55cqw">
+      <div class="ck dim">Screen time per slide</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr) 9.5fr;gap:.45cqw;height:2.4cqw;align-items:center">
+        <div style="height:100%;background:#CBD5E1;border-radius:3px"></div>
+        <div style="height:100%;background:#CBD5E1;border-radius:3px"></div>
+        <div style="height:100%;background:#CBD5E1;border-radius:3px"></div>
+        <div style="height:100%;background:#CBD5E1;border-radius:3px"></div>
+        <div style="height:100%;background:#CBD5E1;border-radius:3px"></div>
+        <div style="height:100%;background:var(--highlighter);border:1.5px solid var(--ink);border-radius:3px;display:grid;place-items:center;font:600 1.15cqw var(--mono);color:var(--ink)">STAYS UP ALL THROUGH Q&amp;A</div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="scard"><span class="pill bad">Avoid · Says nothing</span>
+        <div class="mockup"><div class="mockup-bar"><i></i><i></i><i></i><span>FINAL SLIDE</span></div><div class="mockup-body" style="min-height:14cqw;text-align:center;background:#F3F5F8"><div style="font:400 2.9cqw var(--display);color:#64748B">Thank You!</div><div style="font:400 1.45cqw var(--body);color:#64748B">Any questions?</div></div></div>
+      </div>
+      <div class="scard" data-step="1"><span class="pill good">Do this · Takeaways + QR</span>
+        <div class="mockup" style="border-color:rgba(47,84,235,.35)"><div class="mockup-bar" style="background:#0B1120"><i></i><i></i><i></i><span style="color:#FFE45E">TEAM CREDITS ON SLIDE 1</span></div><div class="mockup-body" style="min-height:14cqw;grid-template-columns:1fr 6.4cqw;align-items:center;gap:1.2cqw;background:#0B1120;color:#FFFFFF"><div style="display:grid;gap:.45cqw"><div style="font:600 1.1cqw var(--mono);color:#FFE45E;letter-spacing:.08em">KEY TAKEAWAYS</div><div style="font:400 1.38cqw/1.42 var(--body);color:#E2E8F0"><b>1.</b> Onboarding takes 40 min today<br><b>2.</b> One-click setup cuts it 70%<br><b>3.</b> Try the live demo → scan QR</div></div><svg viewBox="0 0 84 84" style="width:100%;height:auto;background:#FFFFFF;border-radius:4px;padding:5px"><rect x="4" y="4" width="24" height="24" rx="2" fill="#0B1120"/><rect x="10" y="10" width="12" height="12" fill="#FFFFFF"/><rect x="13" y="13" width="6" height="6" fill="#0B1120"/><rect x="56" y="4" width="24" height="24" rx="2" fill="#0B1120"/><rect x="62" y="10" width="12" height="12" fill="#FFFFFF"/><rect x="65" y="13" width="6" height="6" fill="#0B1120"/><rect x="4" y="56" width="24" height="24" rx="2" fill="#0B1120"/><rect x="10" y="62" width="12" height="12" fill="#FFFFFF"/><rect x="13" y="65" width="6" height="6" fill="#0B1120"/><rect x="36" y="10" width="10" height="10" fill="#0B1120"/><rect x="36" y="36" width="14" height="14" fill="#2F54EB"/><rect x="58" y="38" width="12" height="10" fill="#0B1120"/><rect x="38" y="58" width="12" height="18" fill="#0B1120"/><rect x="58" y="58" width="20" height="20" rx="2" fill="#0B1120"/></svg></div></div>
+      </div>
+    </div>
+  </div>`,
+
+  lastword: () => `<div class="vis-card fill" style="padding:1.1cqw"><svg class="fit" viewBox="0 0 720 460">
+    <defs><marker id="mlw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9z" fill="#0F172A"/></marker></defs>
+    <text class="lbl" x="24" y="34">CLOSING ARC</text>
+    <rect x="28" y="176" width="136" height="72" rx="10" fill="#F3F5F8" stroke="#94A3B8" stroke-width="1.8"/>
+    <text class="bt sm b" x="96" y="220" text-anchor="middle">Talk</text>
+    <line x1="164" y1="212" x2="210" y2="212" stroke="#94A3B8" stroke-width="3" marker-end="url(#mlw)"/>
+    <rect x="218" y="176" width="176" height="72" rx="10" fill="#EEF2F7" stroke="#2F54EB" stroke-width="2"/>
+    <text class="bt b" x="306" y="220" text-anchor="middle" style="fill:#2F54EB">Q&amp;A</text>
+    <text class="mono sm" x="306" y="278" text-anchor="middle">“one last question”</text>
+    <line x1="394" y1="212" x2="444" y2="212" stroke="#0F172A" stroke-width="3.5" marker-end="url(#mlw)"/>
+    <rect x="454" y="152" width="238" height="120" rx="12" fill="#FFE45E" stroke="#0F172A" stroke-width="2.4"/>
+    <text class="mono sm" x="573" y="188" text-anchor="middle" style="fill:#0F172A;font-weight:700">BACK TO CENTER</text>
+    <text class="disp" x="573" y="230" text-anchor="middle" style="font-size:30px">Final Line ↓</text>
+    <text class="mono sm" x="573" y="256" text-anchor="middle" style="fill:#0F172A">DROP PITCH · STOP</text>
+    <text class="note" x="360" y="388" text-anchor="middle">you get the last word</text>
+  </svg></div>`,
+};
+
+/* ---------- All 6 Parts + 38 Tips (scannable visual-first cues, verified facts, US spelling) ---------- */
+const TIPS = [
+  { part: "Before the talk", lede: "Most of a good talk happens before you stand up." },
+  { t: "Tailor the talk to your <mark>audience</mark>", v: "audience", wide: true, c: `${GRA} · ${SPJ}` },
+  { t: "Decide the <mark>one thing</mark> they must remember", v: "one", c: `${TM} · ${SPJ}`, p: [
+    ["One sentence.", "What sticks tomorrow?"],
+    ["Say it aloud.", "“If nothing else, remember this.”"],
+    ["Cut the rest.", "Even hard-won details."]] },
+  { t: "Your talk is an <mark>advertisement</mark> for your work", v: "ad", c: SPJ, p: [
+    ["Docs = details.", "Talk = curiosity."],
+    ["Intuition first.", "Skip dense fine print."],
+    ["20 / 80 split.", "Why it matters → key idea."]] },
+  { t: "Go narrow and deep. <mark>Keep the example.</mark>", v: "example", c: `${SPJ} · ${AND} · P. Winston`, p: [
+    ["Your idea only.", "Not the whole landscape."],
+    ["Lead with an example.", "Drop the abstract view first."],
+    ["Draw fences.", "What it is — and isn't."]] },
+  { t: "<mark>Signpost</mark> and repeat your core idea", v: "signpost", c: `${WIN} · ${GRA}`, p: [
+    ["Listeners drift.", "Attention naturally fogs in and out."],
+    ["Cycle the idea.", "Restate it 3× from fresh angles."],
+    ["Flag key turns.", "“The main takeaway here is…”"]] },
+  { t: "Rehearse <mark>out loud</mark> — timed and on camera", v: "record", c: `${TM}, 90 Tips · Your Speaking Voice`, p: [
+    ["Stand up & time it.", "Clicker in hand, full voice."],
+    ["Record on your phone.", "Audio for fillers; mute for body."],
+    ["Fix 1–2 habits.", "Pre-mark skips if your slot shrinks."]] },
+  { t: "Practice on someone <mark>outside</mark> your project", v: "outsider", c: `${WIN} · ${TM} Magazine`, p: [
+    ["Teammates fill gaps.", "They know too much."],
+    ["Borrow fresh ears.", "An outsider catches jargon."],
+    ["Ask one question.", "“Where did I lose you?”"]] },
+  { t: "Arrive early. <mark>Test everything.</mark>", v: "arrive", c: `${TM} · ${DOU} · ${WIN}`, p: [
+    ["Test the tech.", "Adapter, clicker, mic, video."],
+    ["Walk the room.", "Check back row and clock."],
+    ["Carry backups.", "USB, flat PDF, Do Not Disturb."]] },
+
+  { part: "Nerves", lede: "Stage fright doesn't vanish. You steer it." },
+  { t: "You <mark>look</mark> calmer than you feel", v: "gauge", c: `Savitsky & Gilovich (2003) · ${SPJ}`, p: [
+    ["Everyone feels it.", "Pros get butterflies — the room wants you to win."],
+    ["Illusion of transparency.", "Nerves leak far less than felt."],
+    ["Just knowing helps.", "Awareness alone improves delivery."]] },
+  { t: "Say “I'm <mark>excited</mark>”, not “calm down”", v: "excited", c: "A. W. Brooks (HBS, 2014)", p: [
+    ["Same high energy.", "Calm is too far away."],
+    ["Tested in studies.", "Rated more persuasive."],
+    ["Relabel it.", "Don't fight the pulse."]] },
+  { t: "Meet the audience <mark>before</mark> you start", v: "meet", c: `${TM} Magazine`, p: [
+    ["Chat early.", "Say hello to 2–3 people upfront."],
+    ["Faces, not a crowd.", "Talk to people you met."],
+    ["Focus outward.", "What do they leave knowing?"]] },
+  { t: "<mark>Reset your body</mark> before you step up", v: "bigposture", c: `Körner et al. (2022) · ${TM} · M. Abrahams`, p: [
+    ["Drop the phone hunch.", "Two minutes tall opens your chest."],
+    ["Burn off adrenaline.", "Brisk walk and shake out your arms."],
+    ["Dry mouth?", "Keep warm water nearby."]] },
+  { t: "Breathe out <mark>longer</mark> than you breathe in", v: "breathe", c: `${TM} · Balban et al. (Stanford, 2023)`, p: [
+    ["4–4–6/8 count.", "Or 2–3 cyclic sighs."],
+    ["In your seat.", "While the prior talk wraps."],
+    ["Breathe low.", "Keep shoulders still."]] },
+  { t: "Memorize the <mark>first and last</mark> lines only", v: "runway", c: `${TM} · ${SPJ} · ${AND}`, p: [
+    ["Opening: cold.", "Nerves peak at second one."],
+    ["Middle: flow.", "Follow slide cues, not prose."],
+    ["Closing: exact.", "Land cleanly, don't trail off."]] },
+  { t: "If you blank: pause, then <mark>go back</mark>", v: "blank", c: `${TM} · ${ABR}`, p: [
+    ["Stay quiet.", "They barely notice the beat."],
+    ["Repeat your last point.", "Triggers the next idea."],
+    ["Never announce it.", "“As I was saying…”"]] },
+
+  { part: "The first minute", lede: "You have two minutes before the room drifts." },
+  { t: "Stand. Settle. <mark>Smile.</mark> Then speak.", v: "settle", wide: true, c: `${TM}, 90 Tips` },
+  { t: "Open with a <mark>promise</mark>, not a joke or outline", v: "promise", wide: true, c: `${WIN} · ${SPJ} · ${TM}` },
+  { t: "Never <mark>apologize</mark> on stage", v: "apologize", wide: true, c: `${SPJ} · ${TM}` },
+
+  { part: "Voice", lede: "Warm it up, slow it down, aim for the back row." },
+  { t: "Warm up your <mark>voice</mark> before you speak", v: "warmup", c: `J. Neighbor (Voice Coach) · ${TM}`, p: [
+    ["Lips & tongue.", "Lip trills or crisp “pa-pa-pa.”"],
+    ["Lion ↔ Lemon.", "Wide face stretch, then scrunch."],
+    ["Jaw & neck.", "Loosen up and hum softly."]] },
+  { t: "<mark>Slow down.</mark> Then slow down a bit more.", v: "pace", c: `${TM}, Your Speaking Voice`, p: [
+    ["120–160 WPM.", "Toastmasters sweet spot."],
+    ["Nerves accelerate.", "Rehearse ~1/3 slower."],
+    ["Slowest on key points.", "Brisk only on setup."]] },
+  { t: "<mark>Pause</mark> before the important word", v: "micropause", c: `${TM} Magazine`, p: [
+    ["Beat before.", "Pulls attention right back."],
+    ["2s after.", "Let key numbers sink in."],
+    ["Pause on shifts.", "Key visuals, questions, turns."]] },
+  { t: "Swap “um” for <mark>silence</mark>", v: "daw", wide: true, c: `${TM} (Ah-Counter Role) · ${DOU}` },
+  { t: "Don't be <mark>monotone</mark>", v: "levers", wide: true, c: `${TM}, Your Speaking Voice · ${SPJ}` },
+  { t: "Let your <mark>enthusiasm</mark> show", v: "enthusiasm", c: `${SPJ} · ${AND}`, p: [
+    ["Peyton Jones's #1.", "Beats slides and polish."],
+    ["Energy transfers.", "If you're flat, so are they."],
+    ["Smart-friend tone.", "Conversational, not theatrical."]] },
+
+  { part: "Stage presence", lede: "Hands, eyes, and movement — calm, open, and intentional." },
+  { t: "Not gesturing? Hands <mark>at your sides</mark>", v: "habits", wide: true, c: `${TM} Magazine · ${WIN}` },
+  { t: "Gesture <mark>openly</mark>, waist to shoulders", v: "strikezone", c: `${TM}, Gestures: Your Body Speaks`, p: [
+    ["Natural frame.", "Waist to shoulders; scale to room."],
+    ["Open palms.", "Use both hands on big points, then release."],
+    ["Land on the verb.", "Show shapes, splits, steps, and contrasts."]] },
+  { t: "Leave the <mark>laser pointer</mark> at home", v: "laser", wide: true, c: WIN },
+  { t: "One person per thought — <mark>across the room</mark>", v: "zones", c: `${TM} · ${AND} · ${SPJ}`, p: [
+    ["4–5 seconds each.", "Finish one thought, switch on the pause."],
+    ["Hit all 6 zones.", "Front, middle, and back — never sweep."],
+    ["Start friendly.", "Lock onto early nodders."]] },
+  { t: "Talk to people, not to <mark>the screen</mark>", v: "screen", c: `${DOU} · ${TM} Magazine`, p: [
+    ["Never read aloud.", "Eyes beat ears every time."],
+    ["Glance in pauses.", "Mouth open = eyes on people."],
+    ["On video:", "Look into the camera lens."]] },
+  { t: "<mark>Plant</mark> your feet — move only with a reason", v: "walk", wide: true, c: `${TM}, Your Body Speaks · ${AND}` },
+  { t: "Use the stage as a <mark>map</mark> of your talk", v: "triangle", c: `${TM} Magazine, Nov 2023`, p: [
+    ["Center = home.", "Open and close here."],
+    ["Sides = chapters.", "Shift spots on topic turns."],
+    ["Step forward.", "Closer for Q&A."]] },
+  { t: "Stand <mark>next to</mark> your slides", v: "beside", c: `${WIN} · ${TM}, 90 Tips`, p: [
+    ["No tennis match.", "Keep you and slide in one view."],
+    ["Step out.", "Leave behind-lectern hiding."],
+    ["Lights on.", "Dark rooms put listeners to sleep."]] },
+
+  { part: "Time, questions, ending", lede: "The last five minutes stick the longest." },
+  { t: "<mark>Finish on time.</mark> Always.", v: "lights", c: `${SPJ} · ${TM}, Timer Role`, p: [
+    ["Overtime loses the room.", "Goodwill vanishes past the slot."],
+    ["Cut, don't rush.", "Jump straight to conclusions."],
+    ["Pre-mark skips.", "Pick removable middle slides."]] },
+  { t: "Last slide: <mark>takeaways</mark>, not “Thank you”", v: "lastslide", wide: true, c: WIN },
+  { t: "Prepare for the <mark>three likeliest</mark> questions", v: "q3", c: `${TM} Magazine, Mar 2021 · ${SPJ}`, p: [
+    ["Rehearse top 3.", "Ask a tough critic first."],
+    ["Hidden backups.", "Extra data slides after the end."],
+    ["Silent room?", "Wait, then seed one yourself."]] },
+  { t: "<mark>Listen. Pause. Repeat.</mark> Respond.", v: "lprr", wide: true, c: `${TM} Mag. (2021) · M. Abrahams` },
+  { t: "“<mark>I don't know</mark>” is a fine answer", v: "idk", c: `${TM} Magazine, Mar 2021 · ${DOU}`, p: [
+    ["Say it & follow up.", "Honesty beats guessing."],
+    ["Off-topic?", "“Let's talk right after.”"],
+    ["Hostile tone?", "Stay calm — room sides with you."]] },
+  { t: "Don't end on the <mark>last answer</mark>", v: "lastword", c: `${TM} Magazine, Mar 2021 · ${DOU}`, p: [
+    ["Call last question.", "“Time for one more.”"],
+    ["Close again.", "Step center, restate takeaway."],
+    ["Drop your pitch.", "Crisp final line → applause."]] },
+];
+
+/* ---------- Build Part dividers + 38 Tip slides ---------- */
+(() => {
+  const closing = document.getElementById("closing");
+  const parts = TIPS.filter(x => x.part).length;
+  let n = 0, pi = 0, part = "";
+  TIPS.forEach((x, i) => {
+    const s = document.createElement("section");
+    s.className = "slide";
+    if (x.part) {
+      pi++; part = x.part;
+      let cnt = 0; for (let j = i + 1; j < TIPS.length && !TIPS[j].part; j++) cnt++;
+      s.dataset.slide = "part-" + pi;
+      s.innerHTML = `<div class="part-wrap"><div class="h-eyebrow">Part ${pi} of ${parts} · tips ${String(n + 1).padStart(2, "0")}–${String(n + cnt).padStart(2, "0")}</div><h2 class="h-title">${x.part}</h2><p class="lede">${x.lede}</p></div>`;
+    } else {
+      n++;
+      s.classList.add("tip");
+      s.dataset.slide = "tip-" + n;
+      const visHTML = VIS[x.v]();
+      const tmp = document.createElement("div"); tmp.innerHTML = visHTML;
+      const visSteps = [...tmp.querySelectorAll("[data-step]")].map(e => +e.dataset.step).filter(Number.isFinite);
+      const last = visSteps.length ? Math.max(...visSteps) : 0;
+      const titleHTML = last > 0 ? x.t.replace(/<mark>/g, `<mark data-on="${last}">`) : x.t;
+      s.innerHTML =
+        `<div class="hd"><div class="h-eyebrow">${part}</div><h2 class="h-title">${titleHTML}</h2></div>` +
+        `<div class="tipno"><small>Tip</small>${String(n).padStart(2, "0")}</div>` +
+        (x.p ? `<div class="pts">${x.p.map(([b, t]) => `<p><span><b>${b}</b>${t}</span></p>`).join("")}</div>` : "") +
+        `<div class="stage${x.wide ? " wide" : ""}">${visHTML}</div>` +
+        `<div class="credit">${x.c}</div>`;
+    }
+    closing.before(s);
+  });
+})();
+
+/* ---------- Stepper & Deck navigation ---------- */
+const controllers = {};
+const revealAll = new URLSearchParams(location.search).has("reveal");
+
+function stepper(slide) {
+  const els = [...slide.querySelectorAll("[data-step]")];
+  const ons = [...slide.querySelectorAll("[data-on]")];
+  const autoMarks = [...slide.querySelectorAll("mark:not([data-on])")];
+  const max = Math.max(0, ...[...els.map(e => +e.dataset.step), ...ons.map(e => +e.dataset.on)].filter(Number.isFinite));
+  let k = 0, markT;
+  const render = () => {
+    els.forEach(e => e.classList.toggle("pending", +e.dataset.step > k));
+    ons.forEach(e => e.classList.toggle("on", +e.dataset.on <= k));
+    slide.dispatchEvent(new CustomEvent("k", { detail: k }));
+  };
+  return {
+    enter(dir) {
+      clearTimeout(markT);
+      k = (dir < 0 || revealAll) ? max : 0;
+      render();
+      if (revealAll || dir < 0) {
+        autoMarks.forEach(m => m.classList.add("on"));
+      } else {
+        autoMarks.forEach(m => m.classList.remove("on"));
+        markT = setTimeout(() => autoMarks.forEach(m => m.classList.add("on")), 120);
+      }
+    },
+    leave() { clearTimeout(markT); },
+    step() { if (k >= max) return false; k++; render(); return true; },
+    back() { if (k === 0) return false; k--; render(); return true; },
+  };
+}
+document.querySelectorAll(".slide").forEach(sl => {
+  if (!controllers[sl.dataset.slide]) controllers[sl.dataset.slide] = stepper(sl);
+});
+
+const slides = [...document.querySelectorAll(".slide")];
+let cur = 0;
+const counter = document.getElementById("counter");
+const mainCount = slides.filter(s => !s.hasAttribute("data-appendix")).length;
+const ctl = i => controllers[slides[i].dataset.slide];
+
+function go(i) {
+  if (i < 0 || i >= slides.length) return;
+  const dir = i < cur ? -1 : 1;
+  ctl(cur)?.leave?.();
+  slides[cur].classList.remove("current");
+  cur = i;
+  document.body.classList.add("instant");
+  ctl(cur)?.enter?.(dir);
+  slides[cur].classList.add("current");
+  void document.body.offsetWidth;
+  document.body.classList.remove("instant");
+  counter.textContent = `${cur + 1} / ${mainCount}`;
+  try { history.replaceState(null, "", "#" + (cur + 1)); } catch {}
+}
+
+const next = () => { if (!ctl(cur)?.step?.()) go(cur + 1); };
+const prev = () => { if (!ctl(cur)?.back?.()) go(cur - 1); };
+
+addEventListener("keydown", e => {
+  const c = ctl(cur);
+  if (c?.key?.(e)) { e.preventDefault(); return; }
+  if (e.key === "Enter" && e.target.closest?.("a, button")) return;
+  if (e.key === " " && e.target.closest?.("a, button")) return;
+  if (["ArrowRight", "PageDown", "Enter"].includes(e.key) || (e.key === " " && !e.shiftKey)) { e.preventDefault(); next(); }
+  else if (["ArrowLeft", "PageUp"].includes(e.key) || (e.key === " " && e.shiftKey)) { e.preventDefault(); prev(); }
+  else if (e.key === "Home") { e.preventDefault(); go(0); }
+  else if (e.key === "End") { e.preventDefault(); go(slides.length - 1); }
+  else if (e.key.toLowerCase() === "f") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
+});
+document.getElementById("next").addEventListener("click", e => { e.stopPropagation(); next(); });
+document.getElementById("prev").addEventListener("click", e => { e.stopPropagation(); prev(); });
+
+addEventListener("click", e => {
+  if (e.button !== 0 || e.target.closest("a, button")) return;
+  if (String(getSelection?.() || "").length) return;
+  next();
+});
+
+const ui = [...document.querySelectorAll(".ui")];
+let hintT;
+const showUI = () => { ui.forEach(u => u.classList.remove("gone")); clearTimeout(hintT); hintT = setTimeout(() => ui.forEach(u => u.classList.add("gone")), 3000); };
+addEventListener("mousemove", showUI);
+showUI();
+
+const fromHash = () => Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
+addEventListener("hashchange", () => { const i = fromHash(); if (i !== cur) go(i); });
+go(fromHash());
+</script>
+</body>
+</html>
